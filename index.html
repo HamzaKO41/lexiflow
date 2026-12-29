@@ -1,0 +1,1831 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>LexiFlow</title>
+<meta name="claude:search" content="Türkçe konuşanlar için On dil arasında iki yönlü kelime öğrenme oyunu. Dört şıklı sorular, sesli telaffuz, üç can, seri sayacı ve akıllı tekrar içerir. Koyu temalı, mobil öncelikli.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101a2b">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&display=swap">
+<script>try{if(JSON.parse(localStorage.getItem("kelimeKutbu")).theme==="light")document.documentElement.dataset.skin="light"}catch(e){}</script>
+<style>
+:root{--bg:#101a2b;--card:#1a2942;--edge:#0a111e;--line:#2c4064;--text:#eef4ff;--mute:#94a7c8;--sun:#ffc857;--ok:#4ed391;--no:#ff6b7a;color-scheme:dark;--ink:#0a111e;--sun-text:#ffc857;--ok-text:#4ed391;--no-text:#ff6b7a;--rail:#1a2942;--track:#0a111e;--glass:#ffffff0a;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+:root[data-skin=light]{color-scheme:light;--bg:#f6f2ea;--card:#fffdf9;--edge:#d3cab6;--line:#d9d1bf;--text:#17233b;--mute:#55627b;--sun:#f2b33d;--sun-text:#8a5800;--ok:#4cc98a;--ok-text:#137547;--no:#ff7b87;--no-text:#c22b3f;--ink:#17233b;--rail:#e5decd;--track:#ebe5d8;--glass:#fffdf9cc}
+:root[data-skin=light] #hub::backdrop,:root[data-skin=light] #lv::backdrop{background:#17233b66}
+*{box-sizing:inherit;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{background:var(--bg);color:var(--text);font:800 16px Nunito,ui-rounded,system-ui,sans-serif;overscroll-behavior:none}
+main{max-width:440px;height:100%;margin:auto;padding:18px 20px;display:flex;flex-direction:column;gap:14px;overflow-y:auto}
+[hidden]{display:none!important}
+main>:not(.stage){flex-shrink:0}
+h1{font-size:2.6rem;font-weight:900;line-height:1.1;margin:auto 0 0;text-align:center}
+#sub{text-align:center;color:var(--mute);font-size:.9rem;font-weight:600;letter-spacing:.02em;margin:-8px 0 14px}
+#dash{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:auto 0 0}
+#dash div{background:var(--glass);border:1px solid var(--line);border-radius:14px;padding:8px 4px;text-align:center;min-width:0}
+#dash b{display:block;font-size:1.05rem;white-space:nowrap}
+#dash small{display:block;color:var(--mute);font-size:.72rem;white-space:nowrap}
+#flame i{font-style:normal;filter:grayscale(.8);opacity:.45}
+#flame.done{border-color:var(--sun);box-shadow:0 0 16px #ffc85766;color:var(--sun-text)}
+#flame.played i,#flame.done i{filter:none;opacity:1}
+#daily{display:grid;gap:6px;font-size:.85rem;color:var(--mute)}
+#daily .bar i{transition:width .6s cubic-bezier(.2,.8,.2,1)}
+#daily.done{color:var(--ok-text)}
+#daily.done .bar{box-shadow:0 0 14px #ffc857aa;animation:pop .5s}
+#daily.done .bar i{background:linear-gradient(90deg,var(--sun),var(--ok))}
+#start h1{margin-top:0}
+.bar{height:10px;border-radius:9px;background:var(--card);overflow:hidden;background:var(--rail)}
+.bar i{display:block;height:100%;width:0;background:var(--sun);transition:width .3s}
+#prog{color:var(--mute);font-size:.85rem;text-align:right;margin-top:-8px}
+#lvList{display:grid;gap:10px}
+h2{font-size:1.6rem;text-align:center}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+button{font:inherit;color:var(--text);background:var(--card);border:2px solid var(--line);border-radius:16px;box-shadow:0 4px 0 var(--edge);min-height:56px;padding:10px 14px;cursor:pointer;touch-action:manipulation;transition:transform .09s,box-shadow .09s,background .2s,border-color .2s}
+button:active:not(:disabled){transform:translateY(4px);box-shadow:0 0 0 var(--edge)}
+button:disabled{cursor:default}
+button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+button[aria-pressed=true]{border-color:var(--sun);color:var(--sun-text)}
+.main{background:var(--sun);border-color:var(--sun);color:var(--ink);box-shadow:0 5px 0 #b98a2b;font-size:1.15rem;font-weight:900}
+#start .main{margin:14px 0 auto}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.top button{min-height:40px;padding:6px 14px}
+#hearts{color:var(--no-text);font-size:1.6rem;letter-spacing:3px}
+#streak{color:var(--sun-text)}
+.stage{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;min-height:150px}
+#word{font-size:clamp(2.2rem,11vw,3.4rem);font-weight:900;overflow-wrap:anywhere}
+#say{border-radius:50%;width:64px;height:64px;font-size:1.6rem}
+#msg{color:var(--mute);min-height:1.4em}
+#opts{display:grid;gap:12px}
+#opts button{min-height:60px;font-size:1.15rem}
+#opts .ok{background:var(--ok);border-color:var(--ok);color:var(--ink);animation:pop .3s}
+#opts .no{background:var(--no);border-color:var(--no);color:var(--ink);animation:shake .3s}
+@keyframes pop{50%{transform:scale(1.04)}}
+@keyframes shake{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+.top #pair{font-size:1.2rem;white-space:nowrap}
+#hub,#lv{margin:auto;width:min(420px,calc(100% - 24px));max-height:90%;overflow-y:auto;background:var(--bg);color:var(--text);border:2px solid var(--line);border-radius:24px;padding:18px}
+#hub::backdrop,#lv::backdrop{background:#050a14cc}
+#hub[open],#lv[open]{display:flex;flex-direction:column;gap:14px;animation:pop .25s}
+.swap{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:stretch}
+.swap small{display:block;color:var(--mute);font-size:.75rem}
+#swap{width:52px;padding:0;font-size:1.4rem;align-self:center;border-radius:50%;height:52px;min-height:0}
+#list10{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#list10 button{min-height:48px;text-align:left}
+.note{color:var(--mute);font-size:.85rem;text-align:center}
+#modes{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;background:var(--track);border:1px solid var(--line);border-radius:18px}
+#modes button{min-height:48px;padding:6px 2px;border-color:transparent;background:none;box-shadow:none;border-radius:14px;font-size:.85rem;color:var(--mute);white-space:nowrap}
+#modes button[aria-pressed=true]{background:var(--card);border-color:var(--sun);color:var(--sun-text)}
+#warn{color:var(--sun-text);font-size:.85rem;text-align:center}
+#warn.nudge{animation:shake .3s}
+#hearts.info{font-size:1rem;letter-spacing:0;color:var(--text)}
+#clock{position:relative;font-size:1.5rem;font-variant-numeric:tabular-nums;min-width:3.2em}
+#clock.plus{color:var(--ok-text);animation:pop .4s}
+#clock.minus{color:var(--no-text);animation:shake .4s}
+#clock em{position:absolute;left:100%;top:.35em;margin-left:4px;white-space:nowrap;line-height:1.2;font-size:.8rem;font-style:normal;animation:rise .8s forwards;pointer-events:none}
+@keyframes rise{to{transform:translateY(-14px);opacity:0}}
+#tbar i{transition:width .1s linear;background:var(--ok)}
+#tbar.low i{background:var(--no)}
+.stat{background:var(--card);border-radius:16px;padding:16px;text-align:center;color:var(--mute)}
+.stat b{display:block;font-size:2rem;color:var(--text)}
+li{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+ul{list-style:none;padding:0}
+li span{color:var(--mute);text-align:right}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.ctrls{display:flex;justify-content:flex-end;gap:8px;margin-bottom:-6px}
+.ctrls button{width:36px;height:36px;min-height:0;padding:0;border-radius:50%;font-size:1rem;line-height:1;box-shadow:0 2px 0 var(--edge)}
+#say.muted{opacity:.45}
+@media (max-height:740px){
+#game{gap:9px;padding-top:10px;padding-bottom:10px}
+#game .stage{gap:8px;min-height:130px}
+#game #say{width:52px;height:52px;min-height:0}
+#game #opts{gap:9px}
+#game #opts button{min-height:50px}
+}
+#start .main{margin-bottom:0}
+#openBook{min-height:44px;margin:0;background:none;border-color:transparent;box-shadow:none;color:var(--mute);font-size:.95rem}
+#openBook b{display:inline-block;margin-left:6px;padding:0 8px;border-radius:99px;background:var(--sun);color:var(--ink);font-size:.8rem}
+#book{margin:auto;width:min(420px,calc(100% - 24px));height:min(640px,calc(100% - 24px));background:var(--bg);color:var(--text);border:2px solid var(--line);border-radius:24px;padding:16px}
+#book[open]{display:flex;flex-direction:column;gap:10px;animation:pop .25s}
+#book::backdrop{background:#050a14cc}
+:root[data-skin=light] #book::backdrop{background:#17233b66}
+#book button{min-height:44px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;background:var(--track);border:1px solid var(--line);border-radius:18px}
+.tabs button{border-color:transparent;background:none;box-shadow:none;color:var(--mute);font-size:.85rem;padding:4px}
+.tabs button[aria-pressed=true]{background:var(--card);border-color:var(--sun);color:var(--sun-text)}
+#search{font:inherit;font-size:16px;color:var(--text);background:var(--card);border:2px solid var(--line);border-radius:14px;padding:10px 14px;width:100%}
+#search:focus-visible{outline:3px solid var(--sun);outline-offset:1px}
+#blist{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain}
+#blist li{align-items:center;padding:8px 2px}
+#blist .w{flex:1;min-width:0;overflow-wrap:anywhere}
+#blist .w span{display:block;text-align:left;font-size:.85rem;font-weight:600}
+#blist .tag{font-size:.75rem;color:var(--sun-text);border:1px solid var(--line);border-radius:8px;padding:1px 6px}
+#blist button{width:44px;padding:0;border-radius:50%;flex:none}
+#blist .empty{display:block;text-align:center;color:var(--mute);border:0;padding:36px 12px}
+/* Arka plan ışığı */
+body{background:radial-gradient(ellipse 90% 60% at 50% 45%,#4a78c830,transparent 70%),radial-gradient(ellipse 70% 40% at 50% 62%,#ffc85712,transparent 70%),var(--bg)}
+:root[data-skin=light] body{background:radial-gradient(ellipse 100% 65% at 50% 42%,#fffefaf2,transparent 72%),radial-gradient(ellipse 80% 45% at 50% 68%,#f2b33d24,transparent 70%),var(--bg)}
+#motto{margin:-4px 0 auto;text-align:center;color:var(--mute);opacity:.7;font-size:.76rem;font-weight:600;letter-spacing:.04em}
+/* Dokunuş hissi */
+#go,#openHub,#openLv,#modes button,#opts button{transition:transform .14s cubic-bezier(.2,.8,.3,1),box-shadow .14s,background-color .2s,border-color .2s,color .2s}
+#go:active,#openHub:active,#openLv:active,#opts button:active:not(:disabled){transform:translateY(3px) scale(.97)}
+#modes button:active{transform:scale(.97)}
+@media (max-height:660px){#start{gap:11px;padding-top:12px;padding-bottom:10px}}
+/* İstatistik kartları: değer > 0 ise renkli kenarlık ve yumuşak ışıltı */
+:root{--rec-line:#8b9cff80;--rec-glow:#7c8cff38;--lvl-line:#45d6b573;--lvl-glow:#3fd6b02e;--lvl-fill:#45d6b5}
+:root[data-skin=light]{--rec-line:#5566cc80;--rec-glow:#5566cc2b;--lvl-line:#11917a80;--lvl-glow:#11917a29;--lvl-fill:#11917a}
+#dash #flame.has{border-color:var(--sun);box-shadow:0 0 16px #ffc85766}
+#dash #dRecord.has{border-color:var(--rec-line);box-shadow:0 0 14px var(--rec-glow)}
+#dash #dProgress{position:relative}
+#dash #dProgress.has{border-color:var(--lvl-line);box-shadow:0 0 14px var(--lvl-glow)}
+.mini{position:absolute;left:12px;right:12px;bottom:3px;height:3px;border-radius:3px;background:var(--rail);overflow:hidden}
+.mini i{display:block;height:100%;width:0;background:var(--lvl-fill);transition:width .5s}
+/* Köz efekti (60 Saniye modu, son 15 saniye) */
+#secs{display:inline-block;position:relative}
+#secs::before{content:"";position:absolute;inset:-10px -14px;border-radius:50%;background:radial-gradient(closest-side,#ff7a1a4d,transparent);opacity:0;transition:opacity .6s;pointer-events:none}
+#secs::after{content:attr(data-t);position:absolute;inset:0;opacity:0;transition:opacity .6s;pointer-events:none;animation:flare 1.3s ease-in-out infinite alternate}
+#clock.fire #secs::before,#clock.fire #secs::after{opacity:1}
+@keyframes flare{
+0%{color:#fff6cc;text-shadow:0 0 4px #ffd24a,0 -2px 9px #ff8c1a,0 -4px 16px #e8361a}
+100%{color:#ffd9a0;text-shadow:0 0 6px #ffb02e,0 -3px 13px #ff5a14,0 -7px 22px #c81e1e}}
+:root[data-skin=light] #secs::after{animation-name:flare-light}
+@keyframes flare-light{
+0%{color:#c2410c;text-shadow:0 0 3px #ffd24a,0 -2px 8px #ff9d2e99}
+100%{color:#b91c1c;text-shadow:0 0 5px #ffb02e,0 -4px 12px #ef444499}}
+#clock em{z-index:2;text-shadow:none}
+#clock em.plus{color:var(--ok-text)}
+#clock em.minus{color:var(--no-text)}
+#clock.mid:not(.plus):not(.minus){color:var(--sun-text)}
+/* kısa flaş sırasında ateş katmanı geri çekilir ki yeşil/kırmızı görünsün */
+#clock.fire.plus #secs::after,#clock.fire.minus #secs::after{opacity:0;transition:none}
+#timer{display:inline-block;position:relative;width:fit-content}
+#embers{position:absolute;inset:0;pointer-events:none}
+#embers span,#sparks span{position:absolute;border-radius:50%;background:var(--c);box-shadow:0 0 5px var(--c);opacity:0;animation:ember var(--t) ease-out forwards}
+@keyframes ember{15%{opacity:1}100%{opacity:0;transform:translate(var(--x),var(--y)) scale(.3)}}
+#tbar{position:relative;overflow:visible;pointer-events:none}
+#tbar i{position:relative;border-radius:9px}
+#tbar i::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(90deg,#c62828,#f97316 60%,#ffd24a);opacity:0;transition:opacity .6s}
+#tbar.fire i::after{opacity:1}
+#fuse{position:absolute;top:50%;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:radial-gradient(circle,#fff 0 25%,#ffd24a 45%,#ff6a13 70%,transparent 72%);box-shadow:0 0 8px 3px #ff8c1a99;opacity:0;transition:opacity .6s,left .1s linear}
+#tbar.fire #fuse{opacity:1;animation:flicker .22s ease-in-out infinite alternate}
+@keyframes flicker{to{transform:scale(1.35);filter:brightness(1.25)}}
+/* Özet listesi */
+#list li{align-items:center}
+#list li span{margin-left:auto}
+#list button{width:40px;height:40px;min-height:0;padding:0;border-radius:50%;flex:none;font-size:1rem;box-shadow:0 2px 0 var(--edge)}
+/* Günlük hedef: geliş, kutlama, kapanış */
+#daily{max-height:var(--h,60px);transition:opacity .6s ease,max-height .6s ease,margin .6s ease,padding .6s ease}
+#daily.enter{animation:arrive .7s ease both}
+#daily.celebrate{animation:cheer .7s ease}
+#daily.closing{opacity:0;max-height:0;min-height:0;overflow:hidden;margin-top:calc(-1 * var(--gap,14px));margin-bottom:0;padding:0;pointer-events:none}
+#daily.gone{display:none}
+@keyframes arrive{from{opacity:0;transform:translateY(-10px)}}
+@keyframes cheer{45%{transform:scale(1.03);filter:drop-shadow(0 0 8px #4ed39199)}}
+/* Kombo göstergesi. --k: her 5 komboda artan güç (0-3) */
+#streak{display:inline-block;position:relative;white-space:nowrap;--k:0}
+#streak.zero #combo{opacity:.55;filter:grayscale(.85)}
+#streak::after{content:"";position:absolute;inset:-6px -9px;border-radius:99px;border:2px solid var(--sun);opacity:0;pointer-events:none}
+#streak.combo-active{animation:combo-gain .3s cubic-bezier(0.175,0.885,0.32,1.275)}
+#streak.combo-active::after{animation:combo-spark .45s ease-out}
+#streak.combo-active.combo-first{animation-name:combo-pop}
+#streak.combo-lost #combo{animation:combo-break .4s ease-out .26s backwards}
+@keyframes combo-gain{
+45%{transform:scale(calc(1.35 + var(--k) * .08)) rotate(-6deg);filter:brightness(calc(1.2 + var(--k) * .12)) drop-shadow(0 0 calc(5px + var(--k) * 3px) #ff9d2e)}
+75%{transform:scale(1.08) rotate(4deg)}}
+@keyframes combo-pop{
+0%{transform:scale(.4);opacity:0}
+55%{transform:scale(1.35) rotate(-6deg);opacity:1;filter:brightness(1.3) drop-shadow(0 0 7px #ffc857)}}
+@keyframes combo-spark{
+0%{opacity:.9;transform:scale(.6);box-shadow:0 0 4px 0 #ffc857}
+100%{opacity:0;transform:scale(calc(1.35 + var(--k) * .15));box-shadow:0 0 calc(14px + var(--k) * 6px) calc(3px + var(--k) * 2px) #ff8c1a99}}
+@keyframes combo-break{
+0%{opacity:1;filter:none;transform:none}
+30%{transform:translate(-2px,4px) scale(.8);opacity:.5;filter:grayscale(1)}
+55%{transform:translate(2px,4px) scale(.8);opacity:.5;filter:grayscale(1)}
+80%{transform:translate(-1px,2px) scale(.9);opacity:.5;filter:grayscale(1)}}
+/* Sönme: su damlaları ve buhar */
+.drop,.steam{position:absolute;pointer-events:none;opacity:0}
+.drop{width:5px;height:8px;border-radius:50% 50% 50% 50%/65% 65% 35% 35%;background:linear-gradient(#bfe8ff,#2f9fe8);box-shadow:0 0 4px #5cc8ff99;animation:drip .26s cubic-bezier(.5,0,1,1) both}
+.steam{width:10px;height:10px;border-radius:50%;border:1.5px solid #e6eef7b3;background:radial-gradient(circle,#ffffff80,#c3cfdd33 60%,transparent 75%);animation:steam .7s ease-out both}
+:root[data-skin=light] .steam{border-color:#8792a699;background:radial-gradient(circle,#8792a680,#8792a633 60%,transparent 75%)}
+@keyframes drip{0%{opacity:0;transform:translateY(0)}20%{opacity:1}100%{opacity:.9;transform:translateY(16px) scaleY(.8)}}
+@keyframes steam{0%{opacity:0;transform:translate(0,0) scale(.5)}20%{opacity:.85}100%{opacity:0;transform:translate(var(--x),-28px) scale(2)}}
+/* Kombo kademeleri: sürekli titreşim iç öğede, anlık büyüme dış öğede (#streak) */
+#combo{display:inline-block;transform-origin:50% 80%}
+#fireIco{display:inline-block;position:relative}
+#sparks{position:absolute;inset:0;pointer-events:none}
+#streak.hot #combo{animation:kindle .8s ease-in-out infinite alternate}
+#streak.fever #combo{animation:blaze .34s ease-in-out infinite alternate}
+@keyframes kindle{
+from{transform:scale(1) rotate(-1deg);color:#ffc857;filter:drop-shadow(0 0 3px #ff9d2e99)}
+to{transform:scale(1.06) rotate(1.5deg);color:#ffab3d;filter:drop-shadow(0 0 7px #ff8c1a)}}
+@keyframes blaze{
+from{transform:scale(1.04) rotate(-3deg);color:#fff0a8;filter:drop-shadow(0 0 3px #ffd24a) drop-shadow(0 -2px 6px #ff7a1a) drop-shadow(0 -3px 10px #e8361a)}
+to{transform:scale(1.14) rotate(3deg);color:#ffb457;filter:drop-shadow(0 0 4px #ffb02e) drop-shadow(0 -3px 9px #ff5a14) drop-shadow(0 -5px 14px #c81e1e)}}
+:root[data-skin=light] #streak.hot #combo{animation-name:kindle-light}
+:root[data-skin=light] #streak.fever #combo{animation-name:blaze-light}
+@keyframes kindle-light{
+from{transform:scale(1) rotate(-1deg);color:#a85a00;filter:drop-shadow(0 0 2px #ffb02e99)}
+to{transform:scale(1.06) rotate(1.5deg);color:#c2410c;filter:drop-shadow(0 0 6px #ff9d2ecc)}}
+@keyframes blaze-light{
+from{transform:scale(1.04) rotate(-3deg);color:#c2410c;filter:drop-shadow(0 0 3px #ffd24a) drop-shadow(0 -2px 7px #ff7a1a99)}
+to{transform:scale(1.14) rotate(3deg);color:#b91c1c;filter:drop-shadow(0 0 4px #ffb02e) drop-shadow(0 -4px 11px #ef444499)}}
+/* Özet: kaydırılan liste, yeni rekor ve hata rozeti */
+#list{max-height:220px;overflow-y:auto;overscroll-behavior:contain;padding-right:4px}
+#end #list{flex:0 1 auto;min-height:64px} /* kısa ekranda daralır, butonlar görünür kalır */
+@media (max-height:700px){#end{gap:9px;padding-top:12px;padding-bottom:10px}#end .stat{padding:8px}#end .stat b{font-size:1.6rem}#end button:not(#list button){min-height:46px}}
+.stat.record{position:relative;box-shadow:0 0 0 2px var(--sun),0 0 18px #ffc85766}
+.stat.record::after{content:"YENİ!";position:absolute;top:-8px;right:-4px;padding:2px 8px;border-radius:99px;background:var(--sun);color:var(--ink);font-size:.7rem;font-weight:900}
+.err{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:99px;background:#ff7a5926;color:var(--no-text);font-size:.75rem;white-space:nowrap}
+/* Özet listesi: ince kaydırma çubuğu, alt boşluk ve solma */
+:root{--thumb:rgba(255,255,255,.2)}
+:root[data-skin=light]{--thumb:rgba(23,35,59,.25)}
+#end #list{margin-bottom:18px}
+#list::-webkit-scrollbar{width:5px}
+#list::-webkit-scrollbar-button{display:none}
+#list::-webkit-scrollbar-track{background:transparent}
+#list::-webkit-scrollbar-thumb{background:var(--thumb);border-radius:10px}
+/* standart özellikler yalnızca Firefox'a: Chrome'da yukarıdaki kuralları geçersiz kılar */
+@supports not selector(::-webkit-scrollbar){#list{scrollbar-width:thin;scrollbar-color:var(--thumb) transparent}}
+#list.fade{-webkit-mask-image:linear-gradient(to bottom,black 78%,transparent 100%);mask-image:linear-gradient(to bottom,black 78%,transparent 100%)}
+/* Kalpler: kayıp ve son can nabız atışı */
+#hearts .h{display:inline-block;position:relative}
+#hearts .h i{font-style:normal}
+#hearts .h b{position:absolute;left:0;top:0;font-weight:inherit;color:var(--mute);opacity:0}
+#hearts .h.lost{transform:scale(.8);opacity:.25}
+#hearts .h.lost i{opacity:0}
+#hearts .h.lost b{opacity:1}
+#hearts .h.break{animation:heart-break .5s ease-out}
+#hearts .h.break i{animation:heart-red .5s ease-out both}
+#hearts .h.break b{animation:heart-gray .5s ease-out both}
+#hearts .h.last{animation:heartbeat 1.3s ease-in-out infinite}
+@keyframes heart-break{
+0%{transform:scale(1);opacity:1}
+20%{transform:translateX(-4px) scale(1.12);opacity:1}
+40%{transform:translateX(4px) scale(1);opacity:1}
+60%{transform:translateX(-3px) scale(.9);opacity:.8}
+80%{transform:translateX(2px) scale(.82)}
+100%{transform:scale(.8);opacity:.25}}
+@keyframes heart-red{0%,45%{opacity:1}100%{opacity:0}}
+@keyframes heart-gray{0%,45%{opacity:0}100%{opacity:1}}
+@keyframes heartbeat{0%,60%,100%{transform:scale(1)}14%{transform:scale(1.18)}28%{transform:scale(1)}42%{transform:scale(1.1)}}
+/* Can kazanma */
+#hearts{position:relative;white-space:nowrap;flex:none}
+@media (max-width:389px){#game .top{gap:6px}#game .top button{padding:6px 9px}#game .top #pair{font-size:1rem}}
+@media (max-width:339px){#game .top{gap:4px}#game .top button{padding:6px}#game .top #pair{font-size:.9rem}#hearts{letter-spacing:0}}
+#hearts .h.gain{animation:heart-gain .7s cubic-bezier(.175,.885,.32,1.275)}
+#hearts .h.gain i{animation:heart-red .7s ease-out reverse both}
+#hearts .h.gain b{animation:heart-gray .7s ease-out reverse both}
+#hearts .h.gain::after{content:"";position:absolute;inset:-8px;border-radius:50%;background:radial-gradient(closest-side,#ff8fb3b3,#4ed39166 60%,transparent);pointer-events:none;opacity:0;animation:heart-glow .7s ease-out}
+.plus1{position:absolute;left:100%;top:-4px;font-size:.8rem;font-style:normal;letter-spacing:0;color:var(--ok-text);pointer-events:none;animation:plus-up .8s ease-out forwards}
+@keyframes heart-gain{0%{transform:scale(.8);opacity:.25}45%{transform:scale(1.4);opacity:1}100%{transform:scale(1);opacity:1}}
+@keyframes heart-glow{0%{opacity:0;transform:scale(.5)}45%{opacity:1;transform:scale(1.2)}100%{opacity:0;transform:scale(1.5)}}
+@keyframes plus-up{0%{opacity:0;transform:translateY(4px)}20%{opacity:1}100%{opacity:0;transform:translateY(-18px)}}
+/* Son can: kenar parıltısı (yalnızca opacity canlanır) */
+#vignette{position:fixed;inset:0;z-index:50;pointer-events:none;opacity:0;visibility:hidden;background:radial-gradient(ellipse at center,transparent 58%,#ff4d7a26 74%,#ff4d7a73 100%)}
+#vignette.on{visibility:visible;opacity:.6;animation:vignette-beat 1.3s ease-in-out infinite}
+@keyframes vignette-beat{0%,60%,100%{opacity:.4}14%{opacity:.9}28%{opacity:.55}42%{opacity:.75}}
+/* Lemi: maskot. Yalnızca transform ve opacity canlanır */
+.lemi{width:90px;height:87px;flex:none;pointer-events:none}
+.lemi svg{filter:drop-shadow(0 5px 6px rgba(2,6,23,.6));width:100%;height:100%;overflow:visible;display:block;animation:lemi-breathe 2.6s ease-in-out infinite;transform-origin:45% 100%}
+.lemi .o{transform-box:fill-box;transform-origin:center}
+.lemi .eyes{animation:lemi-blink 4.2s infinite}
+.lemi[data-s=combo] svg,.lemi[data-s=fever] svg{animation:lemi-jump .7s ease-in-out infinite}
+.lemi[data-s=fever] svg{animation-duration:.48s}
+.lemi[data-s=recover] svg{animation:lemi-jump .55s ease-in-out infinite}
+.lemi[data-s=lose] svg{animation:lemi-shake .35s ease-in-out 2}
+.lemi[data-s=over] svg{animation-duration:3.8s}
+.lemi[data-s=over] .ear-l{transform:rotate(-28deg) translateY(4px)}
+.lemi[data-s=over] .ear-r{transform:rotate(28deg) translateY(4px)}
+.lemi .l-flame{transform-origin:50% 100%;animation:lemi-flicker .32s ease-in-out infinite alternate}
+.lemi .l-spark{animation:lemi-twinkle .9s ease-in-out infinite}
+.lemi .l-hammer{transform-origin:0% 100%;animation:lemi-hit .55s ease-in 2}
+.lemi .l-half-l{animation:lemi-split-l .5s ease-out .3s forwards}
+.lemi .l-half-r{animation:lemi-split-r .5s ease-out .3s forwards}
+.lemi .l-tear{animation:lemi-tear 1.1s ease-in infinite}
+.lemi .l-halo{animation:lemi-twinkle .8s ease-in-out infinite}
+.lemi .l-bigheart{animation:lemi-heart .6s cubic-bezier(.175,.885,.32,1.275) both}
+.lemi .l-flag{transform-origin:0% 50%;animation:lemi-wave .9s ease-in-out infinite alternate}
+@keyframes lemi-breathe{50%{transform:translateY(-2px) scale(1.02,1.035)}}
+@keyframes lemi-blink{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.08)}}
+@keyframes lemi-jump{0%,100%{transform:scale(1.04,.96)}45%{transform:translateY(-7px) scale(.98,1.03)}}
+@keyframes lemi-shake{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+@keyframes lemi-flicker{from{transform:scale(1,.94) rotate(-4deg)}to{transform:scale(1.05,1.1) rotate(4deg)}}
+@keyframes lemi-twinkle{0%,100%{opacity:.25;transform:scale(.6)}50%{opacity:1;transform:scale(1.1)}}
+@keyframes lemi-puff{0%{opacity:0;transform:translateY(4px) scale(.5)}30%{opacity:.95}100%{opacity:0;transform:translateY(-16px) scale(1.3)}}
+@keyframes lemi-hit{0%{transform:rotate(-35deg)}60%{transform:rotate(30deg)}100%{transform:rotate(0)}}
+@keyframes lemi-split-l{to{transform:translate(-3px,2px) rotate(-16deg)}}
+@keyframes lemi-split-r{to{transform:translate(3px,2px) rotate(16deg)}}
+@keyframes lemi-tear{0%{opacity:0;transform:translateY(-2px)}30%{opacity:1}100%{opacity:0;transform:translateY(12px)}}
+@keyframes lemi-heart{from{opacity:0;transform:translateY(12px) scale(.3)}to{opacity:1;transform:none}}
+@keyframes lemi-wave{from{transform:skewY(-9deg) scaleX(.9)}to{transform:skewY(9deg) scaleX(1.04)}}
+#end .lemi{align-self:center}
+@media (max-height:740px){#end .lemi{width:74px;height:72px}}
+/* Sahneye çıkıp giden Lemi (ateşi söndürme) */
+#game{position:relative}
+.lemi.cameo{position:absolute;z-index:5;width:66px;height:64px;transform-origin:50% 90%;animation:lemi-cameo 1.25s ease-out both}
+.lemi.cameo .l-can{animation:lemi-tilt 1.25s ease-in-out both}
+.cameo .ldrop{position:absolute;width:4px;height:6px;margin:-3px 0 0 -2px;border-radius:50% 50% 50% 50%/65% 65% 35% 35%;background:#8fd3ff;box-shadow:0 0 4px #5cc8ff99;opacity:0;animation:lemi-pour .22s ease-in both}
+.cameo .lpuff{position:absolute;width:9px;height:9px;margin:-4px;border-radius:50%;background:#eef3ff;opacity:0;animation:lemi-puff .55s ease-out both}
+/* 60 Saniye: balyoz (ceza) ve büyü (bonus) */
+.lemi.cameo.smash,.lemi.cameo.magic{width:70px;height:68px;animation-duration:1s}
+.lemi.cameo .l-mallet{animation:lemi-smash 1s ease-in both}
+.lemi.cameo .l-wand{animation:lemi-conjure 1s ease-in-out both}
+.cameo .lchip,.cameo .lstar{position:absolute;width:6px;height:6px;margin:-3px 0 0 -3px;background:var(--c);opacity:0;animation:lemi-fly .42s ease-out both}
+.cameo .lchip{border-radius:50%}
+.cameo .lstar{width:11px;height:11px;margin:-5px 0 0 -5px;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%)}
+.cameo .lglow{position:absolute;border-radius:10px;box-shadow:0 0 12px 4px var(--c),inset 0 0 8px var(--c);opacity:0;animation:lemi-glow .5s ease-out both}
+@keyframes lemi-smash{0%{transform:rotate(62deg)}36%{transform:rotate(24deg)}48%{transform:rotate(105deg)}56%{transform:rotate(86deg)}64%,100%{transform:rotate(104deg)}}
+/* Lemi sayaçtayken ±süre yazısı rakamın altında kalır, örtülmez */
+#game:has(>.cameo.smash,>.cameo.magic) #clock em{left:0;top:calc(100% - 2px);margin-left:0;z-index:6}
+@keyframes lemi-conjure{0%,100%{transform:rotate(0)}24%{transform:rotate(-22deg)}42%{transform:rotate(14deg)}60%{transform:rotate(-14deg)}78%{transform:rotate(8deg)}}
+@keyframes lemi-fly{0%{opacity:0;transform:translate(0,0) scale(.4)}20%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(1)}}
+@keyframes lemi-glow{0%{opacity:0}30%{opacity:1}100%{opacity:0}}
+@keyframes lemi-cameo{0%{opacity:0;transform:translateX(20px) scale(.6)}18%{opacity:1;transform:translate(-2px,-4px) scale(1.05)}25%,76%{opacity:1;transform:none}100%{opacity:0;transform:translateX(18px) scale(.6)}}
+@keyframes lemi-tilt{0%,18%{transform:rotate(0)}32%,72%{transform:rotate(28deg)}88%,100%{transform:rotate(0)}}
+@keyframes lemi-pour{0%{opacity:0;transform:translate(0,0)}25%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy))}}
+@media (max-height:700px){#end .lemi{width:58px;height:56px}}
+@media (max-height:600px){#end .lemi{width:46px;height:44px}#end{gap:6px}#end button:not(#list button){min-height:40px;padding-top:6px;padding-bottom:6px}#end #list{min-height:52px;margin-bottom:8px}}
+/* Açıklama baloncuğu */
+.info{cursor:pointer}
+.info:focus-visible{outline:2px solid var(--sun);outline-offset:3px;border-radius:10px}
+#tip{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);margin:0;padding:0;border:1px solid var(--line);border-radius:22px;width:min(90vw,340px);max-width:none;overflow:hidden;color:var(--text);background:#1a2942d9;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 18px 40px #02061799}
+:root[data-skin=light] #tip{background:#fffdf9e0;box-shadow:0 14px 34px #17233b33}
+#tip::backdrop{background:#050a14a6;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+#tip[open]{animation:tip-in .22s ease-out}
+#tip.closing{animation:tip-out .18s ease-in forwards}
+.tipbox{position:relative;min-height:250px;padding:16px 18px 56px;display:flex;flex-direction:column;gap:8px}
+.tipbox>:not(.arena):not(#tipClose){position:relative;z-index:1;text-shadow:0 1px 3px var(--card)}
+#tipTitle{font-size:1.05rem;padding-right:34px}
+#tipText{font-size:.92rem;line-height:1.45}
+#tipNote{font-size:.78rem;line-height:1.4;color:var(--mute)}
+#tipNote:empty{display:none}
+#tipBar{background:var(--track);border:1px solid var(--line);height:10px;flex:none;border-radius:99px;overflow:hidden}
+#tipBar[hidden]{display:none}
+#tipClose{position:absolute;right:8px;top:8px;z-index:2;width:34px;height:34px;min-height:0;padding:0;border-radius:50%;font-size:.85rem}
+.arena{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+.roam{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:none;color:inherit;overflow:hidden;pointer-events:none;z-index:40}
+.roam.in-arena{position:absolute}
+.roam *{pointer-events:none}
+.roam .mouse,.roam .ground-shadow,.roam .portal{position:absolute;left:0;top:0;will-change:transform}
+.roam .mouse{width:48px;height:46px}
+.roam .rig{width:100%;height:100%;transform-origin:50% 94%}
+.roam .rig svg{display:block;width:100%;height:100%;overflow:visible}
+.roam .ground-shadow{width:40px;height:9px;margin-left:4px;border-radius:50%;background:radial-gradient(closest-side,rgba(2,6,23,.85),rgba(2,6,23,0))}
+:root[data-skin=light] .roam .ground-shadow{background:radial-gradient(closest-side,rgba(23,35,59,.45),rgba(23,35,59,0))}
+.roam .portal{width:44px;height:11px;margin-left:2px;border-radius:50%;opacity:0;background:radial-gradient(closest-side,#fff8,#8a5cf6aa 55%,#8a5cf600)}
+#end .lemi{display:none} /* özet ekranında tek Lemi: gezen */
+@keyframes tip-in{from{opacity:0;transform:translate(-50%,-50%) scale(.9)}}
+@keyframes tip-out{to{opacity:0;transform:translate(-50%,-50%) scale(.92)}}
+</style>
+</head>
+<body>
+<div id="vignette" aria-hidden="true"></div>
+<main id="start">
+  <div class="ctrls"><button class="bSound"></button><button class="bTheme"></button></div>
+  <div id="dash">
+    <div id="flame"><b><i>🔥</i> <span id="dStreak"></span></b><small>Günlük seri</small></div>
+    <div id="dRecord"><b>🏆 <span id="dBest"></span></b><small id="dBestL">Rekor</small></div>
+    <div id="dProgress"><b>⭐ <span id="dLevel"></span></b><small id="dPair"></small><span class="mini" aria-hidden="true"><i id="dBar"></i></span></div>
+  </div>
+  <h1>LexiFlow</h1>
+  <p id="sub"></p>
+  <div id="daily">
+    <span id="dailyText" aria-live="polite"></span>
+    <div class="bar"><i id="dailyFill"></i></div>
+  </div>
+  <button id="openHub"></button>
+  <button id="openLv"></button>
+  <div id="modes" role="group" aria-label="Oyun modu"></div>
+  <p id="warn" role="status" hidden></p>
+  <button class="main" id="go">Başla</button>
+  <button id="openBook"></button>
+  <p id="motto">Günde 5 dakika, kalıcı hafıza</p>
+</main>
+<main id="game" hidden>
+  <div class="ctrls"><button class="bSound"></button><button class="bTheme"></button></div>
+  <div class="top"><span id="hearts"></span><span id="clock" hidden><span id="timer"><span id="secs"></span><span id="embers" aria-hidden="true"></span></span></span><span id="streak"><span id="combo"><span id="fireIco">🔥<span id="sparks" aria-hidden="true"></span></span> <span id="comboN">0</span></span></span><button id="pair" aria-label="Dil Merkezi"></button><button id="quit">Bitir</button></div>
+  <div class="bar" id="tbar" hidden><i id="tfill"></i><b id="fuse"></b></div>
+  <div class="bar"><i id="fill"></i></div>
+  <div id="prog"></div>
+  <div class="stage">
+    <div id="word"></div>
+    <button id="say" aria-label="Telaffuzu dinle">🔊</button>
+    <div id="msg" aria-live="polite"></div>
+  </div>
+  <div id="opts"></div>
+</main>
+<main id="end" hidden>
+  <div class="lemi" id="lemiEnd" aria-hidden="true"></div>
+  <h2 id="title"></h2>
+  <p class="note" id="modeSum"></p>
+  <div class="grid">
+    <div class="stat"><b id="sNew"></b>Bu El Yeni</div>
+    <div class="stat"><b id="sAcc"></b>doğruluk</div>
+    <div class="stat"><b id="sBest"></b><span id="sBestL"></span></div>
+    <div class="stat"><b id="sLearn"></b><span id="sLearnL"></span></div>
+  </div>
+  <h3>En çok zorlandıkların</h3>
+  <p class="note" id="snote" role="status" hidden></p>
+  <ul id="list"></ul>
+  <button class="main" id="retry">Sadece Zorlandıklarımla Tekrar Oyna</button>
+  <button id="again">Yeniden oyna</button>
+  <button id="home">Ana ekran</button>
+</main>
+<dialog id="tip" aria-labelledby="tipTitle">
+  <div class="tipbox">
+    <div class="arena" aria-hidden="true"></div>
+    <button id="tipClose" aria-label="Kapat">✕</button>
+    <h2 id="tipTitle"></h2>
+    <p id="tipText"></p>
+    <div class="bar" id="tipBar"><i></i></div>
+    <p id="tipNote"></p>
+  </div>
+</dialog>
+<dialog id="hub" aria-label="Dil Merkezi">
+  <h2>🌐 Dil Merkezi</h2>
+  <div class="swap">
+    <button id="sideN"></button>
+    <button id="swap" aria-label="Dilleri yer değiştir">⇄</button>
+    <button id="sideT"></button>
+  </div>
+  <div id="list10"></div>
+  <p class="note" id="note"></p>
+  <button class="main" id="done">Tamam</button>
+</dialog>
+<dialog id="lv" aria-label="Seviye Merkezi">
+  <h2>🎯 Seviye Merkezi</h2>
+  <div id="lvList"></div>
+  <button id="lvClose">Kapat</button>
+</dialog>
+<dialog id="book" aria-label="Kelime Defterim">
+  <h2>📖 Kelime Defterim</h2>
+  <div class="tabs" id="tabs"></div>
+  <input id="search" type="search" placeholder="Kelime ara" aria-label="Kelime ara" autocomplete="off">
+  <p class="note" id="bnote" role="status" hidden></p>
+  <ul id="blist"></ul>
+  <button class="main" id="study">Zorlandıklarımla Çalış</button>
+  <button id="bookClose">Kapat</button>
+</dialog>
+<script>
+// Ortak kelime tablosu. Sütunlar: tr|en|de|sv|no|fr|es|it|ru|nl
+const L={
+tr:["🇹🇷","Türkçe","tr-TR"],en:["🇬🇧","İngilizce","en-US"],de:["🇩🇪","Almanca","de-DE"],sv:["🇸🇪","İsveççe","sv-SE"],no:["🇳🇴","Norveççe","nb-NO"],
+fr:["🇫🇷","Fransızca","fr-FR"],es:["🇪🇸","İspanyolca","es-ES"],it:["🇮🇹","İtalyanca","it-IT"],ru:["🇷🇺","Rusça","ru-RU"],nl:["🇳🇱","Hollandaca","nl-NL"]};
+const LEVELS={A1:"Başlangıç",A2:"Temel",B1:"Orta",B2:"Üst Orta",C1:"İleri",C2:"Uzman"};
+const LIMIT=100,WORDS={};
+// Her satır: tr|en|de|sv|no|fr|es|it|ru|nl. Kimlikler sabittir: A1=1-100, A2=101-200 ...
+function addWords(lvl,text){
+  const base=Object.keys(LEVELS).indexOf(lvl)*LIMIT;
+  let n=Object.values(WORDS).filter(w=>w.level===lvl).length;
+  for(const line of text.trim().split("\n")){
+    const cols=line.split("|").map(c=>c.trim());
+    if(cols.length!==10||n>=LIMIT)continue;
+    const id=base+(++n);
+    WORDS[id]={id,level:lvl,...Object.fromEntries(cols.map((c,i)=>[Object.keys(L)[i],c]))};
+  }
+}
+`A1
+su|water|das Wasser|vatten|vann|eau|agua|acqua|вода|water
+ekmek|bread|das Brot|bröd|brød|pain|pan|pane|хлеб|brood
+ev|house|das Haus|hus|hus|maison|casa|casa|дом|huis
+kitap|book|das Buch|bok|bok|livre|libro|libro|книга|boek
+okul|school|die Schule|skola|skole|école|escuela|scuola|школа|school
+arkadaş|friend|der Freund|vän|venn|ami|amigo|amico|друг|vriend
+anne|mother|die Mutter|mamma|mor|mère|madre|madre|мама|moeder
+baba|father|der Vater|pappa|far|père|padre|padre|папа|vader
+çocuk|child|das Kind|barn|barn|enfant|niño|bambino|ребёнок|kind
+köpek|dog|der Hund|hund|hund|chien|perro|cane|собака|hond
+kedi|cat|die Katze|katt|katt|chat|gato|gatto|кошка|kat
+gün|day|der Tag|dag|dag|jour|día|giorno|день|dag
+gece|night|die Nacht|natt|natt|nuit|noche|notte|ночь|nacht
+yiyecek|food|das Essen|mat|mat|nourriture|comida|cibo|еда|eten
+süt|milk|die Milch|mjölk|melk|lait|leche|latte|молоко|melk
+elma|apple|der Apfel|äpple|eple|pomme|manzana|mela|яблоко|appel
+araba|car|das Auto|bil|bil|voiture|coche|macchina|машина|auto
+şehir|city|die Stadt|stad|by|ville|ciudad|città|город|stad
+iş|work|die Arbeit|jobb|jobb|travail|trabajo|lavoro|работа|werk
+para|money|das Geld|pengar|penger|argent|dinero|soldi|деньги|geld
+büyük|big|groß|stor|stor|grand|grande|grande|большой|groot
+küçük|small|klein|liten|liten|petit|pequeño|piccolo|маленький|klein
+iyi|good|gut|bra|god|bon|bueno|buono|хороший|goed
+yeni|new|neu|ny|ny|nouveau|nuevo|nuovo|новый|nieuw
+gitmek|go|gehen|gå|gå|aller|ir|andare|идти|gaan
+A2
+hava durumu|weather|das Wetter|väder|vær|météo|tiempo|meteo|погода|weer
+yolculuk|journey|die Reise|resa|reise|voyage|viaje|viaggio|путешествие|reis
+mutfak|kitchen|die Küche|kök|kjøkken|cuisine|cocina|cucina|кухня|keuken
+pencere|window|das Fenster|fönster|vindu|fenêtre|ventana|finestra|окно|raam
+anahtar|key|der Schlüssel|nyckel|nøkkel|clé|llave|chiave|ключ|sleutel
+hastane|hospital|das Krankenhaus|sjukhus|sykehus|hôpital|hospital|ospedale|больница|ziekenhuis
+doktor|doctor|der Arzt|läkare|lege|médecin|médico|medico|врач|dokter
+komşu|neighbour|der Nachbar|granne|nabo|voisin|vecino|vicino|сосед|buurman
+tatil|holiday|der Urlaub|semester|ferie|vacances|vacaciones|vacanza|отпуск|vakantie
+bilet|ticket|die Fahrkarte|biljett|billett|billet|billete|biglietto|билет|kaartje
+kahvaltı|breakfast|das Frühstück|frukost|frokost|petit-déjeuner|desayuno|colazione|завтрак|ontbijt
+akşam yemeği|dinner|das Abendessen|middag|middag|dîner|cena|cena|ужин|avondeten
+soru|question|die Frage|fråga|spørsmål|question|pregunta|domanda|вопрос|vraag
+cevap|answer|die Antwort|svar|svar|réponse|respuesta|risposta|ответ|antwoord
+hafta|week|die Woche|vecka|uke|semaine|semana|settimana|неделя|week
+pahalı|expensive|teuer|dyr|dyr|cher|caro|caro|дорогой|duur
+ucuz|cheap|billig|billig|billig|bon marché|barato|economico|дешёвый|goedkoop
+yorgun|tired|müde|trött|trøtt|fatigué|cansado|stanco|усталый|moe
+erken|early|früh|tidig|tidlig|tôt|temprano|presto|рано|vroeg
+geç (vakit)|late|spät|sen|sen|tard|tarde|tardi|поздно|laat
+hatırlamak|remember|sich erinnern|komma ihåg|huske|se souvenir|recordar|ricordare|помнить|onthouden
+unutmak|forget|vergessen|glömma|glemme|oublier|olvidar|dimenticare|забывать|vergeten
+anlamak|understand|verstehen|förstå|forstå|comprendre|entender|capire|понимать|begrijpen
+satın almak|buy|kaufen|köpa|kjøpe|acheter|comprar|comprare|покупать|kopen
+beklemek|wait|warten|vänta|vente|attendre|esperar|aspettare|ждать|wachten
+B1
+deneyim|experience|die Erfahrung|erfarenhet|erfaring|expérience|experiencia|esperienza|опыт|ervaring
+çevre|environment|die Umwelt|miljö|miljø|environnement|medio ambiente|ambiente|окружающая среда|milieu
+karar|decision|die Entscheidung|beslut|beslutning|décision|decisión|decisione|решение|beslissing
+başarı|success|der Erfolg|framgång|suksess|succès|éxito|successo|успех|succes
+sağlık|health|die Gesundheit|hälsa|helse|santé|salud|salute|здоровье|gezondheid
+toplum|society|die Gesellschaft|samhälle|samfunn|société|sociedad|società|общество|samenleving
+alışkanlık|habit|die Gewohnheit|vana|vane|habitude|costumbre|abitudine|привычка|gewoonte
+fırsat|opportunity|die Gelegenheit|möjlighet|mulighet|occasion|oportunidad|opportunità|возможность|kans
+davet|invitation|die Einladung|inbjudan|invitasjon|invitation|invitación|invito|приглашение|uitnodiging
+fatura|bill|die Rechnung|räkning|regning|facture|factura|bolletta|счёт|rekening
+başvurmak|apply|sich bewerben|ansöka|søke|postuler|solicitar|candidarsi|подавать заявку|solliciteren
+önermek|suggest|vorschlagen|föreslå|foreslå|suggérer|sugerir|suggerire|предлагать|voorstellen
+geliştirmek|improve|verbessern|förbättra|forbedre|améliorer|mejorar|migliorare|улучшать|verbeteren
+kaçınmak|avoid|vermeiden|undvika|unngå|éviter|evitar|evitare|избегать|vermijden
+karşılaştırmak|compare|vergleichen|jämföra|sammenligne|comparer|comparar|confrontare|сравнивать|vergelijken
+açıklamak|explain|erklären|förklara|forklare|expliquer|explicar|spiegare|объяснять|uitleggen
+güvenilir|reliable|zuverlässig|pålitlig|pålitelig|fiable|fiable|affidabile|надёжный|betrouwbaar
+rahat|comfortable|bequem|bekväm|komfortabel|confortable|cómodo|comodo|удобный|comfortabel
+tehlikeli|dangerous|gefährlich|farlig|farlig|dangereux|peligroso|pericoloso|опасный|gevaarlijk
+neredeyse|almost|fast|nästan|nesten|presque|casi|quasi|почти|bijna
+B2
+sürdürülebilir|sustainable|nachhaltig|hållbar|bærekraftig|durable|sostenible|sostenibile|устойчивый|duurzaam
+ertelemek|postpone|verschieben|skjuta upp|utsette|reporter|aplazar|rimandare|откладывать|uitstellen
+varsayım|assumption|die Annahme|antagande|antakelse|supposition|suposición|presupposto|предположение|aanname
+farkındalık|awareness|das Bewusstsein|medvetenhet|bevissthet|prise de conscience|concienciación|consapevolezza|осознанность|bewustzijn
+verimli|efficient|effizient|effektiv|effektiv|efficace|eficiente|efficiente|эффективный|efficiënt
+kaçınılmaz|inevitable|unvermeidlich|oundviklig|uunngåelig|inévitable|inevitable|inevitabile|неизбежный|onvermijdelijk
+müzakere etmek|negotiate|verhandeln|förhandla|forhandle|négocier|negociar|negoziare|вести переговоры|onderhandelen
+katkıda bulunmak|contribute|beitragen|bidra|bidra|contribuer|contribuir|contribuire|вносить вклад|bijdragen
+taahhüt|commitment|die Verpflichtung|åtagande|forpliktelse|engagement|compromiso|impegno|обязательство|verbintenis
+kanıt|evidence|der Beweis|bevis|bevis|preuve|prueba|prova|доказательство|bewijs
+etki|impact|die Auswirkung|inverkan|innvirkning|impact|impacto|impatto|воздействие|impact
+tutum|attitude|die Einstellung|attityd|holdning|attitude|actitud|atteggiamento|отношение|houding
+gerçekleştirmek|accomplish|vollbringen|åstadkomma|utrette|accomplir|lograr|compiere|осуществлять|volbrengen
+kavramak|grasp|begreifen|begripa|begripe|saisir|captar|afferrare|постигать|bevatten
+esnek|flexible|flexibel|flexibel|fleksibel|flexible|flexible|flessibile|гибкий|flexibel
+önyargı|prejudice|das Vorurteil|fördom|fordom|préjugé|prejuicio|pregiudizio|предрассудок|vooroordeel
+kıtlık|shortage|der Mangel|brist|mangel|pénurie|escasez|carenza|нехватка|tekort
+teşvik etmek|encourage|ermutigen|uppmuntra|oppmuntre|encourager|animar|incoraggiare|поощрять|aanmoedigen
+yine de|nevertheless|trotzdem|ändå|likevel|néanmoins|sin embargo|tuttavia|тем не менее|toch
+kapsamlı|comprehensive|umfassend|omfattande|omfattende|complet|exhaustivo|esauriente|всесторонний|uitgebreid
+C1
+muğlak|ambiguous|mehrdeutig|tvetydig|tvetydig|ambigu|ambiguo|ambiguo|двусмысленный|dubbelzinnig
+pragmatik|pragmatic|pragmatisch|pragmatisk|pragmatisk|pragmatique|pragmático|pragmatico|прагматичный|pragmatisch
+tutarlı|coherent|kohärent|sammanhängande|sammenhengende|cohérent|coherente|coerente|связный|samenhangend
+titiz|meticulous|akribisch|noggrann|omhyggelig|méticuleux|meticuloso|meticoloso|скрупулёзный|nauwgezet
+hafifletmek|alleviate|lindern|lindra|lindre|atténuer|aliviar|alleviare|облегчать|verlichten
+çelişki|contradiction|der Widerspruch|motsägelse|motsigelse|contradiction|contradicción|contraddizione|противоречие|tegenstrijdigheid
+incelik|subtlety|die Feinheit|finess|finesse|subtilité|sutileza|sottigliezza|тонкость|subtiliteit
+kayıtsız|indifferent|gleichgültig|likgiltig|likegyldig|indifférent|indiferente|indifferente|равнодушный|onverschillig
+yaygın|ubiquitous|allgegenwärtig|allestädes närvarande|allestedsnærværende|omniprésent|omnipresente|onnipresente|вездесущий|alomtegenwoordig
+dayanıklılık|resilience|die Widerstandsfähigkeit|motståndskraft|motstandskraft|résilience|resiliencia|resilienza|жизнестойкость|veerkracht
+savunmak|advocate|befürworten|förespråka|gå inn for|préconiser|abogar por|sostenere|выступать за|pleiten voor
+kötüleşmek|deteriorate|sich verschlechtern|försämras|forverres|se détériorer|deteriorarse|deteriorarsi|ухудшаться|verslechteren
+varsayımsal|hypothetical|hypothetisch|hypotetisk|hypotetisk|hypothétique|hipotético|ipotetico|гипотетический|hypothetisch
+önemsiz|negligible|vernachlässigbar|försumbar|ubetydelig|négligeable|insignificante|trascurabile|незначительный|verwaarloosbaar
+ayırt etmek|discern|erkennen|urskilja|skjelne|discerner|discernir|discernere|различать|onderscheiden
+isteksiz|reluctant|widerwillig|motvillig|motvillig|réticent|reacio|riluttante|неохотный|onwillig
+ikna edici|compelling|überzeugend|övertygande|overbevisende|convaincant|convincente|convincente|убедительный|overtuigend
+güçlendirmek|reinforce|verstärken|förstärka|forsterke|renforcer|reforzar|rafforzare|усиливать|versterken
+sonuç olarak|consequently|folglich|följaktligen|følgelig|par conséquent|por consiguiente|di conseguenza|следовательно|bijgevolg
+görünüşte|seemingly|scheinbar|till synes|tilsynelatende|apparemment|aparentemente|apparentemente|по-видимому|schijnbaar
+C2
+geçici, uçucu|ephemeral|vergänglich|flyktig|flyktig|éphémère|efímero|effimero|эфемерный|vluchtig
+her derde deva|panacea|das Allheilmittel|universalmedel|universalmiddel|panacée|panacea|panacea|панацея|wondermiddel
+kendini beğenmiş|conceited|eingebildet|inbilsk|innbilsk|prétentieux|engreído|presuntuoso|самодовольный|verwaand
+belagatli|eloquent|wortgewandt|vältalig|veltalende|éloquent|elocuente|eloquente|красноречивый|welsprekend
+inatçı|obstinate|starrsinnig|envis|sta|obstiné|obstinado|ostinato|упрямый|koppig
+şiddetlendirmek|exacerbate|verschärfen|förvärra|forverre|exacerber|exacerbar|esacerbare|усугублять|verergeren
+ikilem|dilemma|das Dilemma|dilemma|dilemma|dilemme|dilema|dilemma|дилемма|dilemma
+kurnaz|cunning|listig|listig|listig|rusé|astuto|astuto|хитрый|sluw
+özlü|concise|prägnant|koncis|konsis|concis|conciso|conciso|лаконичный|bondig
+tesadüfi keşif|serendipity|der Glücksfund|lyckträff|lykketreff|heureux hasard|serendipia|serendipità|счастливая случайность|gelukkig toeval
+titizlikle incelemek|scrutinize|genau prüfen|granska|granske|scruter|escudriñar|scrutare|тщательно изучать|nauwkeurig onderzoeken
+yanıltıcı|deceptive|trügerisch|bedräglig|villedende|trompeur|engañoso|ingannevole|обманчивый|bedrieglijk
+cömert|munificent|freigebig|frikostig|gavmild|munificent|munífico|munifico|щедрый|vrijgevig
+kaçamak|evasive|ausweichend|undflyende|unnvikende|évasif|evasivo|evasivo|уклончивый|ontwijkend
+derin, engin|profound|tiefgründig|djupsinnig|dyptgående|profond|profundo|profondo|глубокий|diepzinnig
+yüceltmek|extol|preisen|lovprisa|lovprise|porter aux nues|ensalzar|esaltare|превозносить|ophemelen
+köklü, yerleşmiş|entrenched|tief verwurzelt|djupt rotad|dypt rotfestet|enraciné|arraigado|radicato|укоренившийся|diepgeworteld
+dikkatli, ihtiyatlı|circumspect|umsichtig|försiktig|varsom|circonspect|circunspecto|circospetto|осмотрительный|omzichtig
+karamsarlık|despondency|die Niedergeschlagenheit|missmod|motløshet|abattement|desaliento|sconforto|уныние|moedeloosheid
+vazgeçilmez|indispensable|unentbehrlich|oumbärlig|uunnværlig|indispensable|imprescindible|indispensabile|незаменимый|onmisbaar`.split(/^([ABC][12])$/m).slice(1).forEach((part,i,all)=>{if(i%2===0)addWords(part,all[i+1])});
+const word=id=>WORDS[id];
+const levelIds=()=>Object.values(WORDS).filter(w=>w.level===level).map(w=>w.id);
+
+const $=id=>document.getElementById(id);
+const KEY="kelimeKutbu";
+let db={best:0,sets:{}};
+try{db=Object.assign(db,JSON.parse(localStorage.getItem(KEY))||{})}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){}};
+// Eski sürümün 0-24 kimliklerini ortak tablodaki 1-50 kimliklerine taşı
+if(!db.v){
+  for(const [k,r] of Object.entries(db.sets)){
+    const id=i=>+i+(k.endsWith("A2")?26:1);
+    r.seen=r.seen.map(id);r.learned=r.learned.map(id);
+    r.hard=Object.fromEntries(Object.entries(r.hard).map(([i,n])=>[id(i),n]));
+  }
+  db.v=2;
+}
+if(db.v===2){
+  for(const [k,r] of Object.entries(db.sets)){
+    if(!k.endsWith("A2"))continue;
+    const id=i=>+i+75;
+    r.seen=r.seen.map(id);r.learned=r.learned.map(id);
+    r.hard=Object.fromEntries(Object.entries(r.hard).map(([i,n])=>[id(i),n]));
+  }
+  db.v=3;save();
+}
+// Bozuk kayıtları temizle: yalnızca o seviyede var olan kelime kimlikleri kalsın
+for(const [k,r] of Object.entries(db.sets)){
+  const ok=i=>WORDS[i]&&WORDS[i].level===k.slice(-2);
+  r.seen=r.seen.filter(ok);r.learned=r.learned.filter(ok);
+  r.hard=Object.fromEntries(Object.entries(r.hard).filter(([i])=>ok(i)));
+}
+let native=L[db.native]?db.native:"tr",target=L[db.target]&&db.target!==native?db.target:(native==="en"?"tr":"en");
+let level=LEVELS[db.level]?db.level:"A1",side="target",g,timer,before;
+const rec=()=>db.sets[target+level]||(db.sets[target+level]={seen:[],learned:[],hard:{}});
+const mix=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+// Son can uyarısı: ekran kenarında nefes alan parıltı
+function vignette(on){$("vignette").classList.toggle("on",on)}
+const show=id=>{
+  if(id!=="game")vignette(false);
+  closeTip(true);
+  ["start","game","end"].forEach(x=>$(x).hidden=x!==id);
+  if(id==="game")$("opts").before($("daily"));
+  if(id==="start"){$("openHub").before($("daily"));menu()}
+};
+
+function choices(box,items,current,pick){
+  box.innerHTML="";
+  items.forEach(([v,label])=>{
+    const b=document.createElement("button");b.textContent=label;
+    b.setAttribute("aria-pressed",v===current);
+    b.onclick=()=>{pick(v);menu()};box.append(b);
+  });
+}
+// Oyun içi etiket soru yönünü gösterir: sorulan kelimenin dili → şıkların dili
+const flags=()=>L[target][0]+" → "+L[native][0];
+const SUB={tr:"Akıllı Çok Dilli Kelime Oyunu",en:"Smart multilingual word game",de:"Das smarte mehrsprachige Wortspiel",sv:"Det smarta flerspråkiga ordspelet",no:"Det smarte flerspråklige ordspillet",fr:"Le jeu de mots multilingue intelligent",es:"El juego de palabras multilingüe inteligente",it:"Il gioco di parole multilingue intelligente",ru:"Умная многоязычная игра в слова",nl:"Het slimme meertalige woordspel"};
+const GOAL=20;
+const day=(off=0)=>{const d=new Date();d.setDate(d.getDate()+off);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+// Dil çiftine özel: günlük hedef ve rekorlar. Seri (db.streak, db.goalDate) ortaktır
+const pairKey=()=>native+"-"+target;
+const blank=()=>({best:0,bestTime:0,bestReview:0});
+const pair=(k=pairKey())=>db.pairs[k]||(db.pairs[k]=blank());
+// Eski ortak kayıtları bir kez seçili çifte taşı
+if(!db.pairs){
+  db.pairs={};
+  const p=pair();
+  p.best=db.best||0;p.bestTime=db.bestTime||0;p.bestReview=db.bestReview||0;
+  if(db.daily&&db.daily.date===day())for(const w of db.daily.words||[]){
+    const q=pair(native+"-"+w.split(":")[0]);
+    q.daily=q.daily||{date:day(),words:[]};q.daily.words.push(w);
+  }
+  if(db.goalDate===day())p.goalDate=p.dailyGoalHiddenDate=day();
+  for(const k of ["bestTime","bestReview","daily","dailyGoalHiddenDate","dailyGoalShownDate"])delete db[k];
+}
+const today=()=>{const p=pair();if(!p.daily||p.daily.date!==day())p.daily={date:day(),words:[]};return p.daily};
+// Seri, hedefin tamamlandığı ardışık günlerdir; bir gün atlanırsa sıfırlanır
+function stats(){
+  if(db.goalDate!==day()&&db.goalDate!==day(-1))db.streak=0;
+  const p=pair(),done=p.goalDate===day(),n=done?GOAL:Math.min(today().words.length,GOAL);
+  $("dStreak").textContent=(db.streak||0)+" Gün";
+  $("flame").className=(db.goalDate===day()?"done":db.lastPlayDate===day()?"played":"")+(db.streak>0?" has":"");
+  const learned=Math.min(rec().learned.length,LIMIT);
+  // Rekor kartı, özet ekranıyla aynı kaydı okur: seçili dil çifti + seçili mod
+  const [recKey,recLabel]={classic:["best","Klasik rekoru"],time:["bestTime","60 sn rekoru"],review:["bestReview","Tekrar rekoru"]}[mode];
+  const record=p[recKey]||0;
+  $("dBestL").textContent=recLabel;
+  $("dRecord").className=record>0?"has":"";
+  $("dProgress").className=learned>0?"has":"";
+  $("dBar").style.width=learned*100/LIMIT+"%";
+  $("dBest").textContent=record;
+  $("dLevel").textContent=Math.min(rec().learned.length,LIMIT)+" / "+LIMIT;
+  $("dPair").textContent=target.toUpperCase()+" · "+level;
+  renderDaily(done);
+  $("dailyFill").style.width=n*100/GOAL+"%";
+  $("dailyText").textContent=done?"Günlük hedef tamamlandı! ✓":"Bugünkü Hedef: "+n+" / "+GOAL+" Kelime";
+  save();
+}
+// Günde aynı kelime bir kez sayılır. Hedef bu cevapla dolduysa true döner
+function countDaily(key){
+  const d=today(),p=pair();
+  if(!d.words.includes(key))d.words.push(key);
+  if(d.words.length<GOAL||p.goalDate===day())return false;
+  // seri günde bir kez artar: o gün hedefi ilk tamamlayan dil çifti sayılır
+  if(db.goalDate!==day()){db.streak=db.goalDate===day(-1)?(db.streak||0)+1:1;db.goalDate=day()}
+  p.goalDate=p.dailyGoalHiddenDate=day(); // kutlama sırasında yenilense de tekrar çıkmaz
+  celebrate();
+  return true;
+}
+let party=[],barKey; // barKey: çubuğun şu an gösterdiği dil çifti
+// 1,8 sn kutlama, sonra yumuşakça kapanıp yerini bırakır
+function celebrate(){
+  const el=$("daily");
+  party.forEach(clearTimeout);
+  el.classList.remove("enter","closing","gone");el.classList.add("celebrate");
+  party=[
+    setTimeout(()=>{
+      el.style.setProperty("--h",el.offsetHeight+"px");
+      el.style.setProperty("--gap",getComputedStyle(el.parentElement).rowGap);
+      void el.offsetWidth;el.classList.add("closing");
+    },1800),
+    setTimeout(()=>{
+      party=[];el.classList.remove("celebrate","closing");el.classList.add("gone");
+      el.style.removeProperty("--h");
+    },2500)
+  ];
+}
+function renderDaily(done){
+  const el=$("daily"),p=pair(),hidden=done||p.dailyGoalHiddenDate===day();
+  const switched=barKey!==undefined&&barKey!==pairKey();
+  barKey=pairKey();
+  if(switched&&party.length){ // önceki dilin kutlaması yeni çubuğu gizlemesin
+    party.forEach(clearTimeout);party=[];
+    el.classList.remove("celebrate","closing");el.style.removeProperty("--h");
+  }
+  el.classList.toggle("done",done);
+  if(party.length)return; // kutlama sürerken görünürlüğe dokunma
+  el.classList.toggle("gone",hidden);
+  if(hidden){p.dailyGoalHiddenDate=day();el.classList.remove("enter");return}
+  if(switched||p.dailyGoalShownDate!==day()){ // yeni gün ya da yeni dil
+    p.dailyGoalShownDate=day();
+    el.classList.remove("enter");void el.offsetWidth;el.classList.add("enter");
+  }
+}
+const MODES={classic:"❤️ Klasik",time:"⚡ 60 Saniye",review:"🔁 Tekrar"};
+const ROUND=60000;
+let mode=MODES[db.mode]?db.mode:"classic",clock;
+const hardList=()=>Object.keys(rec().hard).map(Number);
+const recOf=id=>{const k=target+word(id).level;return db.sets[k]||(db.sets[k]={seen:[],learned:[],hard:{}})};
+// Seçili hedef dilde, tüm seviyelerdeki kelimeler
+const collect=type=>Object.keys(LEVELS).flatMap(l=>{const r=db.sets[target+l];return !r?[]:type==="hard"?Object.keys(r.hard).map(Number):r.learned});
+const scope=()=>g.all?collect("hard"):hardList();
+const EMPTY="Henüz zorlandığın kelime yok, önce biraz oyna!";
+function menu(){
+  choices($("modes"),Object.entries(MODES),mode,v=>{mode=db.mode=v;save()});
+  $("warn").textContent=EMPTY;
+  const n=collect("hard").length;
+  if(n){$("warn").textContent="Bu seviyede zorlandığın kelime yok. Diğerleri Kelime Defterim'de."}
+  $("openBook").textContent="📖 Kelime Defterim";
+  if(n){const badge=document.createElement("b");badge.textContent="("+n+")";$("openBook").append(badge)}$("warn").hidden=!(mode==="review"&&!hardList().length);
+  $("openLv").textContent="🎯 Seviye: "+level+" · "+LEVELS[level];
+  $("sub").textContent=SUB[native];
+  choices($("lvList"),Object.entries(LEVELS).map(([k,d])=>[k,k+" · "+d+" · "+Object.values(WORDS).filter(w=>w.level===k).length+" kelime"]),level,v=>{level=db.level=v;save();$("lv").close()});
+  $("openHub").textContent="🌐 "+L[native][0]+" "+L[native][1]+" → "+L[target][0]+" "+L[target][1];
+  $("pair").textContent=flags();
+  stats();
+}
+function setLang(which,code){
+  if(which==="native"){if(code===target)target=native;native=code}
+  else{if(code===native)native=target;target=code}
+  db.native=native;db.target=target;save();hub();menu();
+}
+function hub(){
+  [["sideN","native","Ana dilim",native],["sideT","target","Öğreneceğim",target]].forEach(([el,s,label,code])=>{
+    $(el).innerHTML="<small>"+label+"</small>"+L[code][0]+" "+L[code][1];
+    $(el).setAttribute("aria-pressed",side===s);
+  });
+  choices($("list10"),Object.entries(L).map(([k,l])=>[k,l[0]+" "+l[1]]),side==="native"?native:target,v=>setLang(side,v));
+  $("note").textContent=$("game").hidden?"":"Dil değiştirirsen yeni bir tur başlar.";
+}
+function openHub(){
+  clearTimeout(timer);
+  if(window.speechSynthesis)speechSynthesis.cancel();
+  before=native+target;side="target";hub();$("hub").showModal();SoundFX.play("puff");
+}
+function closeHub(){
+  const changed=before!==native+target;
+  if(changed)barKey=""; // pencere kapanınca yeni dilin çubuğu animasyonla gelsin
+  if(!$("game").hidden){
+    if(changed)start(g.mode,g.all);
+    else if($("opts").firstChild.disabled)advance();
+  }else if(changed)show("start");
+}
+const soundOn=()=>db.soundEnabled!==false;
+function prefs(){
+  const light=db.theme==="light",on=soundOn();
+  document.documentElement.dataset.skin=light?"light":"dark";
+  document.querySelector('meta[name="theme-color"]').content=light?"#f6f2ea":"#101a2b";
+  document.querySelectorAll(".bSound").forEach(b=>{b.textContent=on?"🔊":"🔇";b.setAttribute("aria-label",on?"Sesi kapat":"Sesi aç")});
+  document.querySelectorAll(".bTheme").forEach(b=>{b.textContent=light?"☀️":"🌙";b.setAttribute("aria-label",light?"Koyu temaya geç":"Açık temaya geç")});
+  $("say").classList.toggle("muted",!on);
+}
+// ---- SoundFX: tüm efektler Web Audio ile anında üretilir, ses dosyası yok ----
+const SoundFX=(()=>{
+  const AC=window.AudioContext||window.webkitAudioContext;
+  let ctx=null,out=null,noise=null,primed=false,claimed=false;
+  function context(){
+    if(!ctx&&AC){
+      try{ctx=new AC();out=ctx.createGain();out.connect(ctx.destination)}catch(e){ctx=null}
+    }
+    return ctx;
+  }
+  // iPhone Safari sesi ancak bir dokunuş içinde açar (arka plandan dönünce de yeniden gerekir)
+  function unlock(){
+    const c=context();
+    if(!c)return;
+    if(c.state!=="running")c.resume().catch(()=>{});
+    if(!primed){primed=true;const src=c.createBufferSource();src.buffer=c.createBuffer(1,1,22050);src.connect(c.destination);src.start(0)}
+  }
+  // yumuşak zarf: hızlı ama tıklamasız giriş, üstel sönme
+  function envelope(at,dur,vol){
+    const g=ctx.createGain();
+    g.gain.setValueAtTime(.0001,at);
+    g.gain.exponentialRampToValueAtTime(vol,at+Math.min(.012,dur*.25));
+    g.gain.exponentialRampToValueAtTime(.0001,at+dur);
+    g.connect(out);
+    return g;
+  }
+  function tone(delay,dur,freq,vol,type="sine",to){
+    const at=ctx.currentTime+delay,o=ctx.createOscillator();
+    o.type=type;o.frequency.setValueAtTime(freq,at);
+    if(to)o.frequency.exponentialRampToValueAtTime(to,at+dur);
+    o.connect(envelope(at,dur,vol));o.start(at);o.stop(at+dur+.02);
+  }
+  // "puf": süzgeçten geçirilmiş kısacık hışırtı
+  function puff(){
+    const at=ctx.currentTime,dur=.14;
+    if(!noise){
+      noise=ctx.createBuffer(1,Math.ceil(ctx.sampleRate*dur),ctx.sampleRate);
+      const data=noise.getChannelData(0);
+      for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1;
+    }
+    const src=ctx.createBufferSource(),f=ctx.createBiquadFilter();
+    src.buffer=noise;f.type="lowpass";
+    f.frequency.setValueAtTime(1400,at);f.frequency.exponentialRampToValueAtTime(300,at+dur);
+    src.connect(f);f.connect(envelope(at,dur,.13));src.start(at);
+  }
+  const SOUNDS={
+    click:()=>tone(0,.05,520,.14,"triangle",300),
+    correct:shine=>{
+      tone(0,.1,659,.16,"triangle");tone(.07,.11,988,.16,"triangle");
+      if(shine){tone(.15,.14,1319,.07);tone(.19,.14,1976,.04)} // süre kazancı / kombo parıltısı
+    },
+    wrong:()=>{tone(0,.23,311,.2,"triangle",156);tone(0,.14,156,.12,"sine",104)},
+    finish:()=>{
+      [523,659,784].forEach((f,i)=>tone(i*.09,.45-i*.09,f,.11,"triangle"));
+      tone(.18,.27,1047,.07);
+    },
+    puff
+  };
+  function play(name,arg){
+    if(name!=="click")claimed=true; // bu dokunuşun sesi belli: ayrıca "tık" çalma
+    if(!soundOn()||!context())return;
+    if(ctx.state!=="running")ctx.resume().catch(()=>{});
+    out.gain.value=1;
+    SOUNDS[name](arg);
+  }
+  const mute=()=>{if(out)out.gain.value=0};
+  ["pointerdown","touchend","keydown","click"].forEach(t=>addEventListener(t,unlock,{capture:true,passive:true}));
+  // Her butona "tık"; butonun kendi işi başka bir ses çaldıysa (cevap, bitir, pencere) o yeter
+  addEventListener("click",()=>{claimed=false},true);
+  addEventListener("click",e=>{if(!claimed&&e.target.closest&&e.target.closest("button,[role=button]"))play("click")});
+  return {play,mute};
+})();
+function toggleSound(){
+  db.soundEnabled=!soundOn();save();prefs();
+  if(!soundOn()){SoundFX.mute();if(window.speechSynthesis)speechSynthesis.cancel()}
+}
+function toggleTheme(){db.theme=db.theme==="light"?"dark":"light";save();prefs()}
+function speak(manual){
+  if(!soundOn()){if(manual===true)$("msg").textContent="Ses kapalı. Sağ üstten açabilirsin.";return}
+  if(!window.speechSynthesis){$("msg").textContent="Bu tarayıcı sesli okumayı desteklemiyor.";return}
+  if(!utter(word(g.id)[target]))$("msg").textContent="Cihazda bu dil için ses bulunamadı.";
+}
+// Hedef dilde okur; o dile ait ses bulunamazsa false döner
+function utter(text){
+  speechSynthesis.cancel();
+  const code=L[target][2],u=new SpeechSynthesisUtterance(text);
+  const voices=speechSynthesis.getVoices();
+  const pre=target==="no"?/^(nb|no)/i:new RegExp("^"+target,"i");
+  const voice=voices.find(v=>v.lang.replace("_","-")===code)||voices.find(v=>pre.test(v.lang));
+  u.lang=code;u.rate=.85;
+  if(voice)u.voice=voice;
+  speechSynthesis.speak(u);
+  return !!voice||!voices.length;
+}
+
+// Listelerdeki hoparlör: ses kapalıysa ya da okunamıyorsa nedenini gösterir
+function listen(text,noteId){
+  const note=!soundOn()?"Ses kapalı. Ana ekranın sağ üstünden açabilirsin.":!window.speechSynthesis?"Bu tarayıcı sesli okumayı desteklemiyor.":utter(text)?"":"Cihazda bu dil için ses bulunamadı.";
+  $(noteId).textContent=note;$(noteId).hidden=!note;
+}
+
+let tab="learned";
+const fold=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/ı/g,"i");
+function bnote(text){$("bnote").textContent=text;$("bnote").hidden=!text}
+function renderBook(){
+  const lists={learned:collect("learned"),hard:collect("hard")};
+  choices($("tabs"),[["learned","Öğrenilenler ("+lists.learned.length+")"],["hard","Zorlandıklarım ("+lists.hard.length+")"]],tab,v=>{tab=v;bnote("");renderBook();$("blist").scrollTop=0});
+  $("study").hidden=tab!=="hard"||!lists.hard.length;
+  const q=fold($("search").value.trim()),all=lists[tab].slice().sort((a,b)=>a-b);
+  const shown=all.filter(id=>fold(word(id)[target]+" "+word(id)[native]).includes(q));
+  const ul=$("blist");ul.innerHTML="";
+  shown.forEach(id=>{
+    const w=word(id),li=document.createElement("li"),box=document.createElement("div"),m=document.createElement("span"),tag=document.createElement("small"),b=document.createElement("button");
+    box.className="w";box.textContent=w[target];box.lang=L[target][2];
+    m.textContent=w[native];m.lang=L[native][2];box.append(m);
+    tag.className="tag";tag.textContent=w.level;
+    b.textContent="🔊";b.setAttribute("aria-label",w[target]+" kelimesini dinle");
+    b.onclick=()=>{
+      if(!soundOn())return bnote("Ses kapalı. Sağ üstten açabilirsin.");
+      if(!window.speechSynthesis)return bnote("Bu tarayıcı sesli okumayı desteklemiyor.");
+      bnote(utter(w[target])?"":"Cihazda bu dil için ses bulunamadı.");
+    };
+    li.append(box,tag,b);ul.append(li);
+  });
+  if(!shown.length){
+    const li=document.createElement("li");li.className="empty";
+    li.textContent=all.length?"Aramanla eşleşen kelime yok.":"Henüz bu listede kelime yok, oynamaya başla!";
+    ul.append(li);
+  }
+}
+
+function start(m=mode,all=false){
+  clearTimeout(timer);clearInterval(clock);lemiClear();
+  $("hearts").textContent=""; // kalpler yeni turda sıfırdan çizilir
+  vignette(false);
+  const pool=m==="review"?(all?collect("hard"):hardList()):levelIds();
+  if(!pool.length){ // yalnızca Tekrar modunda olabilir
+    mode=db.mode="review";save();show("start");
+    $("warn").className="";void $("warn").offsetWidth;$("warn").className="nudge";
+    return;
+  }
+  g={mode:m,all,pool,deck:[],queue:[],turn:0,lives:3,streak:0,right:0,total:0,fresh:0,mastered:[],cleared:0,miss:{},old:pair()[{classic:"best",time:"bestTime",review:"bestReview"}[m]]||0,id:-1,left:ROUND,over:false};
+  $("hearts").className=m==="review"?"info":"";
+  $("hearts").hidden=m==="time";
+  $("clock").hidden=$("tbar").hidden=m!=="time";
+  $("clock").className="";fireOff();comboFx();comboTier(0);
+  show("game");next();
+  if(m==="time"){g.last=Date.now();tickView();clock=setInterval(tick,100)}
+}
+// Dil Merkezi açıkken ya da uygulama arka plandayken süre durur
+function tick(){
+  const now=Date.now(),step=Math.min(now-g.last,250);g.last=now;
+  if($("hub").open||$("tip").open||document.hidden)return;
+  g.left-=step;tickView();
+  if(g.left>0&&g.left<=15000){
+    const urgent=g.left<=5000;
+    g.beat=(g.beat||0)+1;
+    if(urgent){ember(true);ember(true)}else if(g.beat%2===0)ember(false);
+  }
+  if(g.left<=0){g.over=true;finish()}
+}
+function tickView(){
+  const left=Math.max(g.left,0);
+  const secs=$("secs"),text=Math.ceil(left/1000)+"s",hot=left>0&&left<=15000,width=Math.min(left/ROUND,1)*100+"%";
+  if(secs.textContent!==text){
+    secs.textContent=secs.dataset.t=text;
+    if(hot&&!calm()&&secs.animate)secs.animate([{transform:"scale(1)"},{transform:"scale(1.18)"},{transform:"scale(1)"}],{duration:320,easing:"ease-out"});
+  }
+  $("tfill").style.width=$("fuse").style.left=width;
+  $("clock").classList.toggle("fire",hot);
+  $("clock").classList.toggle("mid",left>15000&&left<=30000);
+  $("tbar").classList.toggle("fire",hot);
+  $("tbar").classList.toggle("low",left<=10000);
+}
+const calm=()=>!!window.matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").matches;
+// Kıvılcımlar: her biri animasyonu bitince kendini siler, aynı anda en fazla 36 tane
+function ember(urgent,box=$("embers")){
+  if(calm()||box.childElementCount>=36)return;
+  const e=document.createElement("span"),r=(a,b)=>a+Math.random()*(b-a),size=r(2,4.5)+"px";
+  // sayının tam ortasından (%40-60) çıkar; margin taneciğin kendi genişliğini dengeler
+  e.style.cssText="left:"+r(40,60)+"%;margin-left:calc("+size+" / -2);top:"+r(5,60)+"%;width:"+size+";height:"+size;
+  e.style.setProperty("--c",["#ffd24a","#ff9d2e","#ff6a13","#e8361a"][Math.random()*4|0]);
+  e.style.setProperty("--x",r(-14,14)+"px");
+  e.style.setProperty("--y",-r(22,urgent?52:40)+"px");
+  e.style.setProperty("--t",(urgent?r(.45,.75):r(.8,1.3))+"s");
+  e.onanimationend=()=>e.remove();
+  box.append(e);
+}
+function fireOff(){
+  $("clock").classList.remove("fire");$("tbar").classList.remove("fire");$("embers").innerHTML="";
+}
+let comboTimer,sparkTimer;
+// Yalnızca aktif bir kombo bozulunca çağrılır
+function extinguish(){
+  if(calm())return;
+  const host=$("streak"),ico=$("fireIco"),x=ico.offsetLeft+ico.offsetWidth/2,y=ico.offsetTop;
+  const add=(cls,left,top,delay,dx)=>{
+    const e=document.createElement("span");e.className=cls;e.setAttribute("aria-hidden","true");
+    e.style.cssText="left:"+left+"px;top:"+top+"px;animation-delay:"+delay+"s";
+    e.style.setProperty("--x",(dx||0)+"px");
+    e.onanimationend=()=>e.remove();setTimeout(()=>e.remove(),1500); // ekran gizliyse de silinsin
+    host.append(e);
+  };
+  [-4,1,-1,4].forEach((dx,i)=>add("drop",x+dx-2.5,-10,i*.04)); // alevin hemen üstünden
+  [-10,2,11].forEach((dx,i)=>add("steam",x-5,y+2,.26+i*.07,dx));
+}
+// Kademeler: 4-9 kızgın (.hot), 10+ fever (.fever, kıvılcımlı)
+function comboTier(n){
+  const el=$("streak"),fever=n>=10;
+  el.classList.toggle("hot",n>=4&&!fever);
+  el.classList.toggle("fever",fever);
+  if(fever&&!sparkTimer)sparkTimer=setInterval(()=>{
+    if(!document.hidden&&!$("hub").open)ember(false,$("sparks"));
+  },150);
+  if(!fever){clearInterval(sparkTimer);sparkTimer=0;$("sparks").innerHTML=""}
+}
+// Sınıflar her seferinde sıfırlanır ve animasyon bitince temizlenir
+function comboFx(type,n){
+  const el=$("streak");
+  clearTimeout(comboTimer);
+  el.classList.remove("combo-active","combo-first","combo-lost");
+  if(!type)return;
+  void el.offsetWidth;
+  if(type==="gain"){
+    el.style.setProperty("--k",Math.min(Math.floor(n/5),3));
+    el.classList.add("combo-active");
+    if(n===1)el.classList.add("combo-first");
+  }else el.classList.add("combo-lost");
+  comboTimer=setTimeout(()=>comboFx(),type==="gain"?500:750);
+}
+let flash;
+function bonus(sec){
+  g.left+=sec*1000;tickView();
+  const c=$("clock"),e=document.createElement("em");
+  e.textContent=(sec>0?"+":"")+sec+"s";
+  // önceki flaşı iptal et, yalnızca yenisini uygula, 400 ms sonra temizle
+  clearTimeout(flash);
+  c.classList.remove("plus","minus");void c.offsetWidth;
+  e.className=sec>0?"plus":"minus";c.classList.add(e.className);
+  flash=setTimeout(()=>c.classList.remove("plus","minus"),400);
+  c.querySelectorAll("em").forEach(x=>x.remove());
+  $("timer").append(e);setTimeout(()=>e.remove(),800); // sayının hemen sağında
+}
+const advance=()=>g.lives&&g.pool.length?next():finish();
+function pickWord(){
+  let i=g.queue.findIndex(q=>q.due<=g.turn);
+  if(i>=0)return g.queue.splice(i,1)[0].id;
+  if(!g.deck.length)g.deck=mix(g.pool.filter(id=>id!==g.id&&!g.queue.some(q=>q.id===id)));
+  if(g.deck.length)return g.deck.pop();
+  return g.queue.length?g.queue.shift().id:g.pool[0];
+}
+// Her kalp iki katman: kırmızı (i) ve gri (b). Geçiş yalnızca opacity/transform ile yapılır
+function drawHearts(lives){
+  const box=$("hearts");
+  if(box.querySelectorAll(".h").length!==3){
+    box.innerHTML='<span class="h" aria-hidden="true"><i>♥</i><b>♥</b></span>'.repeat(3);
+    box.querySelectorAll(".h").forEach(h=>h.addEventListener("animationend",e=>{
+      if(e.animationName==="heart-break")h.classList.remove("break");
+      if(e.animationName==="heart-gain")h.classList.remove("gain");
+    }));
+  }
+  box.setAttribute("aria-label",lives+" can");
+  vignette(lives===1); // kalp nabzıyla aynı anda başlar
+  box.querySelectorAll(".h").forEach((h,i)=>{
+    const lost=i>=lives;
+    if(lost&&!h.classList.contains("lost")){h.classList.remove("gain");h.classList.add("break")} // yeni kaybedildi
+    if(!lost&&h.classList.contains("lost")){ // geri kazanıldı
+      h.classList.remove("break");h.classList.add("gain");
+      const plus=document.createElement("em");plus.className="plus1";plus.textContent="+1";plus.setAttribute("aria-hidden","true");
+      plus.onanimationend=()=>plus.remove();setTimeout(()=>plus.remove(),1000);
+      box.append(plus);
+    }
+    h.classList.toggle("lost",lost);
+    h.classList.toggle("last",lives===1&&i===0);
+  });
+}
+function hud(){
+  if(g.mode==="review"){$("hearts").textContent="🔁 "+g.pool.length+" kaldı";$("hearts").removeAttribute("aria-label")}
+  else drawHearts(g.lives);
+  const combo=douse?douse.n:g.streak;
+  $("comboN").textContent=combo;
+  $("streak").classList.toggle("zero",combo===0);
+  comboTier(combo);
+  const n=Math.min(rec().learned.length,LIMIT);
+  $("fill").style.width=n*100/LIMIT+"%";
+  $("prog").textContent=level+" · "+n+" / "+LIMIT+" öğrenildi";
+}
+// ---- Lemi: inline SVG maskot ----
+// Işık sol üstten: tüm degradeler sayfada tek yerde durur (gizli ekran içindeki <defs> çizilmez).
+// "m" ekleri aynalanan sahne Lemi'si içindir; ışık onda da sol üstte kalır.
+function lemiDefs(m){
+  const x=v=>m?+(1-v).toFixed(2):v,u=v=>m?120-v:v,n=m?"m":"";
+  const stops=list=>list.map(([o,c,a=1])=>`<stop offset="${o}" stop-color="${c}" stop-opacity="${a}"/>`).join("");
+  const rad=(id,cx,cy,r,list)=>`<radialGradient id="lg-${id}${n}" cx="${x(cx)}" cy="${cy}" r="${r}">${stops(list)}</radialGradient>`;
+  const lin=(id,x1,y1,x2,y2,list)=>`<linearGradient id="lg-${id}${n}" gradientUnits="userSpaceOnUse" x1="${u(x1)}" y1="${y1}" x2="${u(x2)}" y2="${y2}">${stops(list)}</linearGradient>`;
+  return rad("fur",.36,.28,.78,[[0,"#ffeac2"],[.45,"#eec78a"],[.8,"#d3a166"],[1,"#a9713f"]])
+    +rad("cream",.38,.3,.75,[[0,"#fffdf6"],[.6,"#fdeecd"],[1,"#e6c597"]])
+    +rad("ear",.6,.65,.7,[[0,"#a94f58"],[.45,"#dc7f81"],[1,"#ffc2b6"]])
+    +rad("skin",.36,.28,.8,[[0,"#ffe0cf"],[.55,"#f4b7a0"],[1,"#cf7f6b"]])
+    +rad("cloth",.34,.22,.85,[[0,"#ffffff"],[.5,"#eef1f8"],[1,"#aab4cf"]])
+    +rad("eye",.5,.72,.7,[[0,"#7a4320"],[.45,"#32180b"],[1,"#120804"]])
+    +rad("nose",.35,.25,.8,[[0,"#ffb3b3"],[1,"#b9505c"]])
+    +rad("heart",.35,.28,.8,[[0,"#ffb0b8"],[.45,"#ff5d6c"],[1,"#c4263c"]])
+    +rad("can",.3,.22,.9,[[0,"#c5ecff"],[.45,"#62b5ee"],[1,"#2a6ea8"]])
+    +lin("limb",25,40,80,88,[[0,"#fbe0b0"],[.55,"#e5bb7d"],[1,"#b67f4a"]])
+    +lin("tail",12,54,30,92,[[0,"#fbe0b0"],[.55,"#e2b677"],[1,"#a9713f"]]);
+}
+document.body.insertAdjacentHTML("afterbegin",`<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>${lemiDefs(false)}${lemiDefs(true)}
+<radialGradient id="lg-shade"><stop offset="0" stop-color="#3b1d0a" stop-opacity=".55"/><stop offset="1" stop-color="#3b1d0a" stop-opacity="0"/></radialGradient>
+<radialGradient id="lg-floor"><stop offset="0" stop-color="#000615" stop-opacity=".6"/><stop offset="1" stop-color="#000615" stop-opacity="0"/></radialGradient></defs></svg>`);
+const EDGE="#8a5832";
+// Kol: kontur, hacimli tüy, ince parlama ve tombul pati
+const limb=(d,x,y)=>`<path d="${d}" fill="none" stroke="${EDGE}" stroke-width="8.8" stroke-linecap="round"/><path d="${d}" fill="none" stroke="url(#lg-limb)" stroke-width="7.2" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#fff" stroke-opacity=".32" stroke-width="1.8" stroke-linecap="round" transform="translate(-1 -1.3)" data-m="translate(1 -1.3)"/><circle cx="${x}" cy="${y}" r="4.4" fill="url(#lg-skin)" stroke="${EDGE}" stroke-width=".7"/>`;
+const star=(x,y,r,fill="#ffd45e")=>`<path fill="${fill}" d="M${x} ${y-r}Q${x} ${y} ${x+r} ${y}Q${x} ${y} ${x} ${y+r}Q${x} ${y} ${x-r} ${y}Q${x} ${y} ${x} ${y-r}Z"/>`;
+const flame=(x,y)=>`<g transform="translate(${x} ${y})"><g class="o l-flame"><path fill="#ff7a2f" d="M0-15C3-7 11-5 10 4C9 11 4 13 0 13C-6 13-10 9-10 3C-10-2-6-4-5-8C-2-6-2-3-2-2C1-5 1-10 0-15Z"/><path fill="#ffd45e" d="M0-2C4 2 6 5 5 8C4 11 2 12 0 12C-3 12-5 10-5 7C-5 4-2 3 0-2Z"/></g></g>`;
+const heart="M0 8C-12 0-12-9-6-10C-3-11-1-9 0-6C1-9 3-11 6-10C12-9 12 0 0 8Z";
+const eye=x=>`<circle cx="${x}" cy="40" r="9.8" fill="url(#lg-eye)" stroke="#9a5a2c" stroke-width="1.5"/><path d="M${x-5.5} 45.5q5.500 3.500 11 0" fill="none" stroke="#ffc48a" stroke-opacity=".55" stroke-width="1.2" stroke-linecap="round"/>`;
+const TAIL="M38 82C20 90 8 80 9 67C10 58 18 55 21 60";
+const tail=(attrs)=>`<path d="${TAIL}" fill="none" stroke-linecap="round" ${attrs}/>`;
+const ear=(cls,cx,inner)=>`<g class="o ${cls}"><circle cx="${cx}" cy="19" r="14" fill="url(#lg-fur)" stroke="${EDGE}" stroke-width=".8"/><circle cx="${inner}" cy="20" r="8.8" fill="url(#lg-ear)"/>
+<path d="M${inner-6.5} 22q0-8 7-8.500" fill="none" stroke="#7d3440" stroke-opacity=".35" stroke-width="2" stroke-linecap="round"/>
+<path data-m="translate(${2*cx} 0) scale(-1 1)" d="M${cx-11.5} 16q2-9 11-11" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="1.4" stroke-linecap="round"/></g>`;
+const foot=cx=>`<ellipse cx="${cx}" cy="91" rx="8.2" ry="5.2" fill="url(#lg-skin)" stroke="${EDGE}" stroke-width=".7"/>`;
+const LEMI=`<svg viewBox="0 -16 120 116">
+<ellipse cx="52" cy="95.5" rx="31" ry="4.5" fill="url(#lg-floor)"/>
+${tail(`stroke="${EDGE}" stroke-width="10.8"`)}${tail('stroke="url(#lg-tail)" stroke-width="9.2"')}${tail('stroke="#a86f3d" stroke-width="9.2" stroke-dasharray="4 8" style="stroke-linecap:butt"')}
+<g transform="translate(.8 2)" data-m="translate(-.8 2)">${tail('stroke="#5a3115" stroke-opacity=".22" stroke-width="3.400"')}</g>
+<g transform="translate(-1 -2)" data-m="translate(1 -2)">${tail('stroke="#fff" stroke-opacity=".38" stroke-width="1.800"')}</g>
+<ellipse cx="52" cy="70" rx="19.5" ry="19.5" fill="url(#lg-fur)" stroke="${EDGE}" stroke-width=".8"/>
+<ellipse cx="52" cy="68" rx="12.5" ry="13" fill="url(#lg-cream)"/>
+<ellipse cx="52" cy="74" rx="20" ry="4" fill="url(#lg-shade)"/>
+<path d="M33 73Q52 80 71 73Q71.500 91 52 92.500Q32.500 91 33 73Z" fill="url(#lg-cloth)" stroke="#9aa4c0" stroke-width=".7"/>
+<path d="M36 80Q42 87 51 86Q44 90 38 86ZM68 80Q62 87 53 86Q60 91 66 87Z" fill="#8d99bb" opacity=".28"/>
+<path d="M43 78Q52 84 61 78M34 76l8 3M70 76l-8 3" fill="none" stroke="#a9b3cd" stroke-width="1.3" stroke-linecap="round"/>
+<path data-m="translate(104 0) scale(-1 1)" d="M35.500 76.500Q44 79.500 52 79.500" fill="none" stroke="#fff" stroke-width="1.3" stroke-linecap="round"/>
+${foot(34)}${foot(70)}
+<g class="v ad">${limb("M37 63Q27 68 29 77",29,77)}${limb("M67 63Q80 62 83 50",83,50)}</g>
+<ellipse cx="52" cy="62.500" rx="20" ry="7.500" fill="url(#lg-shade)"/>
+${ear("ear-l",26,27)}${ear("ear-r",78,77)}
+<ellipse cx="52" cy="38" rx="29.500" ry="25.500" fill="url(#lg-fur)" stroke="${EDGE}" stroke-width=".8"/>
+<path d="M48 13.500q2-7 6-4q3-4 4 3" fill="url(#lg-fur)" stroke="${EDGE}" stroke-width=".8"/>
+<path d="M52 16Q57 27 59 40L45 40Q47 27 52 16Z" fill="url(#lg-cream)"/>
+<ellipse cx="52" cy="52" rx="15.500" ry="10.500" fill="url(#lg-cream)"/>
+<path data-m="translate(104 0) scale(-1 1)" d="M26.500 33C28.500 23 36 16.500 45 14.500" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="2" stroke-linecap="round"/>
+<ellipse cx="30" cy="51" rx="5.500" ry="3.400" fill="#ff8f95" opacity=".55"/><ellipse cx="74" cy="51" rx="5.500" ry="3.400" fill="#ff8f95" opacity=".55"/>
+<g class="v en"><g class="o eyes">${eye(39)}${eye(65)}<g fill="#fff" data-m="translate(104 0) scale(-1 1)"><ellipse cx="36" cy="36.300" rx="3.500" ry="3.200"/><ellipse cx="62" cy="36.300" rx="3.500" ry="3.200"/><circle cx="42.500" cy="43.500" r="1.400"/><circle cx="68.500" cy="43.500" r="1.400"/></g></g></g>
+<g class="v es">${eye(39)}${eye(65)}${star(39,40,8)}${star(65,40,8)}<circle cx="35" cy="36" r="1.8" fill="#fff"/><circle cx="61" cy="36" r="1.8" fill="#fff"/></g>
+<path class="v ec" d="M31 41q8 6 16 0M57 41q8 6 16 0" fill="none" stroke="#4a2c1a" stroke-width="2.2" stroke-linecap="round"/>
+<path class="v br" d="M31 29Q38 28 44 23M60 23Q66 28 73 29" fill="none" stroke="#8a5832" stroke-width="2" stroke-linecap="round"/>
+<ellipse cx="52" cy="48.500" rx="3.400" ry="2.500" fill="url(#lg-nose)"/><ellipse cx="51" cy="47.600" rx="1.100" ry=".7" fill="#fff" opacity=".85"/>
+<path class="v ms" d="M46.500 53q2.750 3.400 5.500 0q2.750 3.400 5.500 0" fill="none" stroke="#7a3b2e" stroke-width="1.6" stroke-linecap="round"/>
+<path class="v mo" d="M45 52Q52 55 59 52Q57 62 52 62Q47 62 45 52Z" fill="#a8323c" stroke="#7a3b2e" stroke-width="1.2" stroke-linejoin="round"/>
+<path class="v mx" d="M47 57q5-5 10 0" fill="none" stroke="#7a3b2e" stroke-width="1.7" stroke-linecap="round"/>
+<g class="v tr" fill="#8fd3ff" stroke="#e5f6ff" stroke-width=".6"><path class="o l-tear" d="M31 48q4 6 0 8q-4-2 0-8Z"/><path class="o l-tear" style="animation-delay:.5s" d="M73 48q4 6 0 8q-4-2 0-8Z"/></g>
+<g class="v au">${limb("M37 63Q22 58 19 43",19,43)}${limb("M67 63Q82 58 85 43",85,43)}</g>
+<g class="v ah">${limb("M37 65Q46 78 62 71",62,71)}${limb("M67 63Q76 63 79 69",79,69)}</g>
+<g class="v ao">${limb("M37 66Q21 60 35 46",37,44)}${limb("M67 65Q76 74 87 68",87,68)}</g>
+<g class="fx"></g></svg>`;
+const POSE={idle:"ad en ms",combo:"au es mo",fever:"au es mo",extinguish:"ah en mx br tr",lose:"ah en mx br tr",recover:"au en mo",over:"ao ec mx br tr"};
+// Geçici eşyalar: durum değişince bir öncekiler silinir
+const FX={
+  idle:()=>"",
+  combo:()=>flame(103,28)+[[88,14,5],[115,17,4],[113,43,5]].map(([x,y,r],i)=>`<g class="o l-spark" style="animation-delay:${i*.25}s">${star(x,y,r)}</g>`).join(""),
+  fever:()=>FX.combo()+flame(10,30)+[[0,12,5],[22,-2,4],[97,4,4]].map(([x,y,r],i)=>`<g class="o l-spark" style="animation-delay:${.1+i*.2}s">${star(x,y,r,"#ffb02e")}</g>`).join(""),
+  lose:()=>`<g transform="translate(78 69)"><g class="o l-hammer"><path d="M0 0L11-12" stroke="#c98a45" stroke-width="3.5" stroke-linecap="round"/><rect x="6" y="-21" width="17" height="10" rx="3" fill="#ef4d5e" stroke="#8f2430" transform="rotate(42 14.5 -16)"/></g></g>
+<g transform="translate(104 84)" fill="url(#lg-heart)" stroke="#8f2430"><path class="o l-half-l" d="M0 8C-12 0-12-9-6-10C-3-11-1-9 0-6L-3-1L1 2Z"/><path class="o l-half-r" d="M0-6C1-9 3-11 6-10C12-9 12 0 0 8L1 2L-3-1Z"/></g>`,
+  recover:()=>`<g transform="translate(52 -3)"><g class="o l-halo" stroke="#ffd45e" stroke-width="2.2" stroke-linecap="round"><path d="M-19-2h5M14-2h5M-14-12l4 3M14-12l-4 3M0-17v4"/></g><g class="o l-bigheart"><path d="${heart}" fill="url(#lg-heart)" stroke="#ffd9a0" stroke-width="1.6" transform="scale(1.15)"/></g></g>`,
+  over:()=>`<path d="M87 70V36" stroke="#c98a45" stroke-width="2.6" stroke-linecap="round"/><g transform="translate(88 37)"><path class="o l-flag" d="M0 0Q8-4 14 0T27 0V17Q21 21 14 17T0 17Z" fill="#fff" stroke="#b9b9c9"/></g>`
+};
+$("lemiEnd").innerHTML=LEMI;
+function lemiSet(el,state){
+  if(el.dataset.s===state)return;
+  el.dataset.s=state;
+  const on=POSE[state].split(" ");
+  el.querySelectorAll(".v").forEach(n=>n.style.display=on.some(c=>n.classList.contains(c))?"":"none");
+  el.querySelector(".fx").innerHTML=FX[state]?FX[state]():"";
+}
+// ---- Sahne Lemi'si: belirir, işini yapar, kaybolur. Aynı anda yalnızca bir tane vardır ----
+const CAN=`<g transform="translate(70 70)"><g class="l-can"><g transform="translate(-70 -70)" stroke="#2c5f8f" stroke-width="1.2"><path d="M62 63q8-10 16 0" fill="none" stroke="#5aa9e6" stroke-width="3"/><path d="M80 68L94 62l3 5L80 76Z" fill="url(#lg-can)"/><rect x="60" y="63" width="21" height="16" rx="5" fill="url(#lg-can)"/><path d="M64 74v-6q0-2 3-2.500" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="1.6" stroke-linecap="round"/></g></g></g>`;
+// Balyoz: yarım kapalı hırslı göz kapakları, çatık kaşlar, yaramaz gülüş
+const MALLET=`<g fill="#e3b577" stroke="${EDGE}" stroke-width="1"><path d="M29.200 36Q30 30 39 30Q48 30 48.800 40Z"/><path d="M74.800 36Q74 30 65 30Q56 30 55.200 40Z"/></g>
+<path d="M30 25L47 33M74 25L57 33" fill="none" stroke="#5c3517" stroke-width="3.200" stroke-linecap="round"/>
+<path d="M46.5 55.5Q53 59.5 59 54" fill="none" stroke="#4a2412" stroke-width="1.7" stroke-linecap="round"/>
+<g transform="translate(75 70)"><g class="l-mallet"><path d="M0 3V-27" stroke="#7d4a1f" stroke-width="5.500" stroke-linecap="round"/><path d="M0 2V-26" stroke="#d99b55" stroke-width="3" stroke-linecap="round"/>
+<rect x="-14" y="-42" width="28" height="19" rx="8" fill="url(#lg-heart)" stroke="#7d1b2c" stroke-width="1.2"/><path d="M-7-42v19M7-42v19" stroke="#ffd45e" stroke-width="2.200"/><path d="M-10-38q3-2.500 9-2.500" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="2" stroke-linecap="round"/></g></g>
+<circle cx="76" cy="70" r="4.600" fill="url(#lg-skin)" stroke="${EDGE}" stroke-width=".7"/>`;
+// Büyü: sol kol aşağıda, sağ el yıldızlı değneği sallar
+const WAND=`${limb("M37 63Q27 68 29 77",29,77)}<g transform="translate(67 63)"><g class="l-wand"><g transform="translate(-67 -63)"><path d="M86 57L99 41" stroke="#8a5cf6" stroke-width="3" stroke-linecap="round"/>${limb("M67 63Q80 67 87 56",87,56)}${star(100,39,10)}${star(100,39,5,"#fff7cf")}</g></g></g>`;
+let cameo=null,douse=null; // douse: vuruş/su değene kadar ekranda kalan eski kombo
+let cameoTimers=[];
+function lemiClear(){
+  cameoTimers.forEach(clearTimeout);cameoTimers=[];
+  if(cameo)cameo.remove(); // parıltı, damla ve parlama da bunun içinde
+  cameo=douse=null;
+}
+function pourNow(){
+  douse=null;hud();comboFx("lost");extinguish();
+}
+// Öğenin #game içindeki konumu
+function spot(node){
+  const game=$("game"),b=game.getBoundingClientRect(),r=node.getBoundingClientRect();
+  return {x:r.left-b.left,y:r.top-b.top+game.scrollTop,w:r.width,h:r.height};
+}
+function lemiActor(kind,pose,extra,left,top){
+  const el=document.createElement("div");el.className="lemi cameo "+kind;el.setAttribute("aria-hidden","true");
+  el.style.left=left+"px";el.style.top=top+"px";
+  el.innerHTML=LEMI;el.dataset.s=kind;
+  const on=pose.split(" ");
+  el.querySelectorAll(".v").forEach(n=>n.style.display=on.some(c=>n.classList.contains(c))?"":"none");
+  el.querySelector(".fx").innerHTML=extra;
+  const art=el.querySelector("svg"),g0=document.createElementNS("http://www.w3.org/2000/svg","g");
+  g0.setAttribute("transform","translate(120 0) scale(-1 1)"); // alet sola, hedefe baksın
+  g0.append(...art.childNodes);art.append(g0);
+  // aynalanan klonda ışık yine sol üstten gelsin
+  g0.querySelectorAll('[fill^="url(#lg-"],[stroke^="url(#lg-"]').forEach(n=>["fill","stroke"].forEach(a=>{
+    const v=n.getAttribute(a);
+    if(v&&v.startsWith("url(#lg-")&&!/shade|floor/.test(v))n.setAttribute(a,v.slice(0,-1)+"m)");
+  }));
+  g0.querySelectorAll("[data-m]").forEach(n=>n.setAttribute("transform",n.dataset.m));
+  return el;
+}
+function bit(el,cls,x,y,delay,vars={}){
+  const e=document.createElement("i");e.className=cls;
+  e.style.left=x+"px";e.style.top=y+"px";e.style.animationDelay=delay+"s";
+  Object.entries(vars).forEach(([k,v])=>e.style.setProperty(k,v));
+  el.append(e);return e;
+}
+function stage(el,life,...timers){
+  $("game").append(el);cameo=el;
+  cameoTimers=[...timers.map(([fn,ms])=>setTimeout(fn,ms)),setTimeout(lemiClear,life)];
+}
+function lemiExtinguish(combo){
+  lemiClear();
+  if(calm()){comboFx("lost");return}
+  douse={n:combo};
+  const fire=spot($("fireIco")),fx=fire.x+fire.w/2,fy=fire.y;
+  const left=Math.min(fx+6,$("game").clientWidth-70),top=Math.max(2,fy-52);
+  const el=lemiActor("pour","ah en mx br tr",CAN,left,top);
+  // eğilen kabın ağzı ve alevin merkezi (klon içi koordinat)
+  const sx=14,sy=51,dx=fx-left-sx,dy=fy+8-top-sy;
+  [0,1,2,3,4].forEach(i=>bit(el,"ldrop",sx,sy,.38+i*.07,{"--dx":dx+(i%3-1)*3+"px","--dy":dy+"px"}));
+  [-6,2,9].forEach((o,i)=>bit(el,"lpuff",sx+dx+o,sy+dy-2,.58+i*.09));
+  stage(el,1250,[pourNow,480]);
+}
+// Sayacın üstündeki boş alanda durur; alet sayaca ve süre barına uzanır
+function clockStage(){
+  const clock=spot($("clock")),bar=spot($("tbar"));
+  return {clock,bar,left:Math.max(0,clock.x+clock.w/2-9),top:Math.max(0,clock.y-54)};
+}
+function glow(el,box,left,top,color,delay){
+  const e=bit(el,"lglow",box.x-left,box.y-top,delay,{"--c":color});
+  e.style.width=box.w+"px";e.style.height=box.h+"px";
+}
+function lemiPenalty(combo){
+  lemiClear();
+  if(calm()){if(combo)comboFx("lost");return}
+  if(combo)douse={n:combo}; // ayrı söndürücü Lemi yok: alev vuruş anında söner
+  const {clock,bar,left,top}=clockStage();
+  const el=lemiActor("smash","ah en",MALLET,left,top);
+  glow(el,clock,left,top,"#ff4d5e",.48);glow(el,bar,left,top,"#ff4d5e",.48);
+  [[-22,-14,"#ffd45e"],[24,-16,"#ff8a3d"],[-18,6,"#c9d3e8"],[22,8,"#ffd45e"]].forEach(([dx,dy,c])=>bit(el,"lchip",9,clock.y-top+4,.48,{"--dx":dx+"px","--dy":dy+"px","--c":c}));
+  const hit=()=>{
+    const shake=[0,-5,5,-3,2,0].map(x=>({transform:"translateX("+x+"px)"}));
+    [$("clock"),$("tbar")].forEach(n=>n.animate(shake,{duration:300}));
+    if(douse)pourNow();
+  };
+  stage(el,1000,[hit,480]);
+}
+function lemiBonus(){
+  lemiClear();
+  if(calm())return;
+  const {clock,bar,left,top}=clockStage();
+  const el=lemiActor("magic","es mo",WAND,left,top);
+  const sx=12,sy=32; // değneğin ucu
+  const to=[[clock.x+clock.w*.3,clock.y+clock.h*.5],[clock.x+clock.w*.8,clock.y+clock.h*.3],...[.12,.3,.5,.72].map(f=>[bar.x+bar.w*f,bar.y+bar.h/2])];
+  to.forEach(([x,y],i)=>bit(el,"lstar",sx,sy,.24+i*.06,{"--dx":x-left-sx+"px","--dy":y-top-sy+"px","--c":i%2?"#ffd45e":"#5ee79a"}));
+  glow(el,clock,left,top,"#4ed391",.52);glow(el,bar,left,top,"#4ed391",.52);
+  stage(el,1000);
+}
+// ---- Açıklama baloncukları ve içinde gezinen Lemi ----
+const TIPS={
+  flame:()=>({title:"🔥 Günlük seri",text:db.streak>0?`Günlük hedefi art arda ${db.streak} gündür tamamlıyorsun!`:"Bugünkü hedefi tamamlayarak serini başlat!",note:"Bir gün atlarsan seri sıfırlanır. Tüm dil çiftlerinde ortaktır."}),
+  dRecord:()=>{
+    const [key,title,text]={classic:["best","🏆 Klasik rekoru","Art arda yaptığın en uzun doğru cevap serisi."],time:["bestTime","🏆 60 sn rekoru","60 saniyede verdiğin en yüksek doğru cevap sayısı."],review:["bestReview","🏆 Tekrar rekoru","Bir tekrar turunda verdiğin en yüksek doğru cevap sayısı."]}[mode];
+    return {title,text,note:`Şu anki rekorun: ${pair()[key]||0}. Her dil çiftinin rekoru ayrıdır.`};
+  },
+  dProgress:()=>{
+    const n=Math.min(rec().learned.length,LIMIT);
+    return {title:`⭐ ${n} / ${LIMIT} · ${target.toUpperCase()} · ${level}`,text:n?`Bu seviyedeki ${LIMIT} kelimeden ${n} tanesini ustalıkla öğrendin!`:`Bu seviyede ${LIMIT} kelimelik hedefin var. İlk kelimeni öğren!`,
+      fill:n/LIMIT,note:`Bir kelime 2 kez doğru bilinince ya da yanlıştan sonra doğru yapılınca öğrenilmiş sayılır. Şu an bu seviyede ${levelIds().length} kelime yüklü.`};
+  },
+  daily:()=>{
+    const done=pair().goalDate===day(),n=done?GOAL:Math.min(today().words.length,GOAL);
+    return {title:"🎯 Günlük hedef",text:done?"Bugünkü hedefi tamamladın!":`Bugün ${GOAL} farklı kelimeden ${n} tanesini doğru bildin.`,fill:n/GOAL,note:"Hedef her dil çifti için ayrıdır. Tamamlayınca günlük serin büyür."};
+  },
+  hearts:()=>g.mode==="review"?{title:"🔁 Tekrar listesi",text:`Listede ${g.pool.length} kelime kaldı.`,note:"Bir kelime, son hatandan sonra 2 kez doğru bilinince listeden çıkar."}
+    :{title:"❤️ Canlar",text:`${g.lives} canın var. Her yanlış cevapta bir can gider.`,note:"Canın 3’ten azsa kombo 10, 20, 30… olduğunda bir can geri gelir."},
+  clock:()=>({title:"⏱ Süre",text:"60 saniyede olabildiğince çok kelime bil.",note:"Doğru cevap +1,5 sn, yanlış cevap −1,5 sn. Baloncuk açıkken süre durur."}),
+  streak:()=>({title:"🔥 Kombo",text:g.streak?`Art arda ${g.streak} doğru cevap verdin!`:"Art arda doğru cevapların burada sayılır.",note:"4’te alev canlanır, 10’da coşar. Yanlış cevapta söner."}),
+  prog:()=>({...TIPS.dProgress()})
+};
+// Baloncuk faresi: her uzuv kendi eklem noktasında döner (translate ile pivot 0,0'a taşınır)
+const joint=(cls,x,y,inner)=>`<g transform="translate(${x} ${y})"><g class="${cls}"><g transform="translate(${-x} ${-y})">${inner}</g></g></g>`;
+const paw=(cx,cy)=>`<ellipse cx="${cx}" cy="${cy}" rx="9" ry="5.6" fill="url(#lg-skin)" stroke="${EDGE}" stroke-width=".9"/>`;
+const leg=(cls,hx,fx)=>joint(cls,hx,81,`${limb(`M${hx} 80Q${(hx+fx)/2} 86 ${fx} 90`,fx,90)}${paw(fx,92)}`);
+const RIG=`<svg viewBox="0 -16 120 116">
+${joint("lemi-tail",38,82,`${tail(`stroke="${EDGE}" stroke-width="10.8"`)}${tail('stroke="url(#lg-tail)" stroke-width="9.2"')}${tail('stroke="#a86f3d" stroke-width="9.2" stroke-dasharray="4 8" style="stroke-linecap:butt"')}`)}
+${leg("lemi-leg-left",44,37)}${leg("lemi-leg-right",60,67)}
+${joint("lemi-body",52,88,`<ellipse cx="52" cy="70" rx="19.5" ry="19.5" fill="url(#lg-fur)" stroke="${EDGE}" stroke-width=".9"/><ellipse cx="52" cy="68" rx="12.5" ry="13" fill="url(#lg-cream)"/>
+<path d="M33 73Q52 80 71 73Q71.500 91 52 92.500Q32.500 91 33 73Z" fill="url(#lg-cloth)" stroke="#9aa4c0" stroke-width=".8"/><path d="M43 78Q52 84 61 78M34 76l8 3M70 76l-8 3" fill="none" stroke="#a9b3cd" stroke-width="1.4" stroke-linecap="round"/>`)}
+${joint("lemi-arm-left",37,63,`<g class="down">${limb("M37 63Q27 68 29 78",29,78)}</g>`)}
+${joint("lemi-arm-right",67,63,`<g class="down">${limb("M67 63Q77 68 75 78",75,78)}</g>`)}
+${joint("lemi-head",52,60,`${ear("ear-l",26,27)}${ear("ear-r",78,77)}
+<ellipse cx="52" cy="38" rx="29.500" ry="25.500" fill="url(#lg-fur)" stroke="${EDGE}" stroke-width=".9"/><path d="M48 13.500q2-7 6-4q3-4 4 3" fill="url(#lg-fur)" stroke="${EDGE}" stroke-width=".9"/>
+<path d="M52 16Q57 27 59 40L45 40Q47 27 52 16Z" fill="url(#lg-cream)"/><ellipse cx="52" cy="52" rx="15.500" ry="10.500" fill="url(#lg-cream)"/>
+<ellipse cx="30" cy="51" rx="5.500" ry="3.400" fill="#ff8f95" opacity=".55"/><ellipse cx="74" cy="51" rx="5.500" ry="3.400" fill="#ff8f95" opacity=".55"/>
+<g class="eyes">${eye(39)}${eye(65)}<g fill="#fff"><circle cx="36" cy="36.300" r="3.600"/><circle cx="62" cy="36.300" r="3.600"/><circle cx="42.500" cy="43.500" r="1.600"/><circle cx="68.500" cy="43.500" r="1.600"/></g></g>
+<ellipse cx="52" cy="48.500" rx="3.400" ry="2.500" fill="url(#lg-nose)"/>
+<path class="smile" d="M46.500 53q2.750 3.400 5.500 0q2.750 3.400 5.500 0" fill="none" stroke="#7a3b2e" stroke-width="1.8" stroke-linecap="round"/>
+<path class="open" d="M45 52Q52 55 59 52Q57 62 52 62Q47 62 45 52Z" fill="#a8323c" stroke="#7a3b2e" stroke-width="1.2" stroke-linejoin="round"/>`)}
+${joint("lemi-arm-left",37,63,`<g class="up">${limb("M37 63Q22 58 19 43",19,43)}</g>`)}
+${joint("lemi-arm-right",67,63,`<g class="up">${limb("M67 63Q82 58 85 43",85,43)}</g><g class="scratch">${limb("M67 64Q94 56 83 29",83,29)}</g>`)}
+</svg>`;
+let mouse=null,mouseRaf=0,tipFrom=null,tipClosing=0;
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+const smooth=p=>p*p*(3-2*p),lerp=(a,b,p)=>a+(b-a)*p;
+const ANGLE=Math.PI*2;
+const REST={y:0,sx:1,sy:1,lean:0,head:0,al:0,ar:0,ll:0,lr:0,llY:0,lrY:0,tail:0,look:0,rot:0,wall:0,air:0,arms:"down",mouth:"smile",portal:0};
+// Her eylem: süre (sn) + o andaki pozu veren fonksiyon. p: 0..1 ilerleme, t: saniye
+const act=(dur,pose,begin)=>({dur,pose,begin});
+function runTo(target,speed=125){
+  let from=0;
+  const a=act(.5,(p,t)=>{
+    mouse.x=lerp(from,target,p);
+    const w=Math.sin(t*ANGLE*4.2),hit=1-Math.abs(w);
+    return {y:Math.abs(w)*5,sx:1+hit*.08,sy:1-hit*.1,lean:11,head:w*4,ll:w*42,lr:-w*42,llY:-Math.max(0,w)*7,lrY:-Math.max(0,-w)*7,
+      al:-w*48,ar:-w*48,tail:Math.sin(t*ANGLE*2.6)*26,mouth:"open"};
+  },()=>{from=mouse.x;mouse.face=target<from?-1:1;a.dur=Math.max(.45,Math.abs(target-from)/speed)});
+  return a;
+}
+// Üzerinde durulan platformda farenin x sınırları
+const range=(s=mouse.on)=>{const lo=clamp(s.left-14,-2,mouse.W);return [lo,clamp(s.right-34,lo,mouse.W)]};
+const farX=()=>{const [lo,hi]=range(),w=hi-lo;return mouse.x<lo+w/2?rnd(lo+w*.65,hi):rnd(lo,lo+w*.35)};
+const pause=(dur,kind)=>act(dur,(p,t)=>{
+  const breathe=Math.sin(t*ANGLE*1.6)*.025,o={sx:1-breathe,sy:1+breathe,tail:Math.sin(t*ANGLE*1.8)*18};
+  if(kind==="look"){const k=Math.sin(p*ANGLE);o.head=k*13;o.look=k*3.2;o.al=Math.sin(t*9)*6}
+  if(kind==="wag"){o.tail=Math.sin(t*ANGLE*4)*34;o.head=Math.sin(t*ANGLE*2)*5;o.ll=Math.max(0,Math.sin(t*ANGLE*3))*-16}
+  return o;
+});
+// Kulağını kaşır, başını yana eğip sana bakar
+const scratch=()=>act(1.5,(p,t)=>{
+  const k=smooth(clamp(Math.min(p,1-p)*6,0,1));
+  return {arms:k>.5?"scratch":"down",ar:Math.sin(t*ANGLE*7)*6,head:13*k,al:8*k,tail:Math.sin(t*ANGLE*2.2)*20,mouth:p>.72?"open":"smile",look:p>.7?0:1.5*k};
+});
+const hop=(n=2,height=28)=>act(n*.52,(p,t)=>{
+  const q=(p*n)%1||(p>=1?1:0);
+  if(q<.2){const c=Math.sin(q/.2*Math.PI);return {sx:1+c*.2,sy:1-c*.22,al:c*20,ar:-c*20}}
+  const air=(q-.2)/.8,up=Math.sin(air*Math.PI),land=air>.86?(air-.86)/.14:0;
+  return {y:up*height,sx:1-up*.07+land*.16,sy:1+up*.1-land*.18,arms:"up",al:Math.sin(t*22)*9,ar:-Math.sin(t*22)*9,ll:up*30,lr:-up*30,llY:-up*4,lrY:-up*4,tail:-up*30,mouth:"open"};
+});
+// Yere çarpma ve doğrulma
+const land=()=>act(.34,p=>{const c=Math.sin(Math.min(p*1.4,1)*Math.PI)*(1-p*.3);return {sx:1+c*.34,sy:1-c*.36,ll:c*35,lr:-c*35,al:c*60,ar:-c*60,head:0,mouth:"open"}});
+const shakeOff=()=>act(.5,(p,t)=>{const k=1-p,w=Math.sin(t*ANGLE*9)*k;return {lean:w*12,head:-w*16,al:w*30,ar:w*30,tail:-w*30}});
+const fall=(dur=.62)=>act(dur,(p,t)=>{
+  const top=mouse.ground,y=p<.7?top*(1-(p/.7)**2):Math.sin((p-.7)/.3*Math.PI)*11;
+  return {y,sx:p<.7?.92:1,sy:p<.7?1.1:1,arms:"up",al:Math.sin(t*30)*22,ar:-Math.sin(t*30)*22,ll:Math.sin(t*26)*30,lr:-Math.sin(t*26)*30,tail:40,mouth:"open"};
+});
+// Bir yerden başka bir yüzeye yay çizerek sıçrar. to(): {x,on,rot?,ground?}
+function jumpTo(to){
+  let x0,g0,r0,t,g1,arc;
+  const a=act(.6,p=>{
+    mouse.x=lerp(x0,t.x,p);mouse.ground=lerp(g0,g1,p)-Math.sin(p*Math.PI)*arc;
+    if(p>=1&&t.on){mouse.on=t.on;mouse.ground=t.on.y}
+    const up=Math.sin(p*Math.PI);
+    return {air:1,rot:lerp(r0,t.rot||0,smooth(p)),wall:t.rot?p:0,arms:up>.2?"up":"down",sx:1-up*.07,sy:1+up*.1,ll:up*34,lr:-up*34,llY:-up*4,lrY:-up*4,tail:-up*34,mouth:"open"};
+  },()=>{
+    t=to();x0=mouse.x;g0=mouse.ground-mouse.lastY;r0=((mouse.lastRot+180)%360+360)%360-180;g1=t.ground??t.on.y;
+    arc=g1<g0?28:Math.min(60,24+Math.abs(t.x-x0)*.2);
+    mouse.face=t.x<x0?-1:1;a.dur=clamp(Math.hypot(t.x-x0,g1-g0)/300,.45,.9);
+  });
+  return a;
+}
+const cards=()=>mouse.plats.filter(s=>s.el);
+const pick=list=>list[Math.random()*list.length|0];
+const onTop=s=>{const [lo,hi]=range(s);return {x:rnd(lo,hi),on:s}};
+// Karttan karta (ya da yere) zıplar
+function cardJump(){
+  const others=mouse.plats.filter(s=>s.el!==mouse.on.el);
+  if(!others.length)return [runTo(farX())];
+  const target=pick(others);
+  return [jumpTo(()=>onTop(target)),land()];
+}
+// Bir kartın yanına yapışıp tepesine tırmanır. side: -1 sol yanı, 1 sağ yanı
+function cardClimb(){
+  const list=cards().filter(s=>s.h>=34&&s.h<=300);
+  if(!list.length)return cardJump();
+  const c=pick(list),side=Math.random()<.5?-1:1,turn=side*90;
+  const x=clamp(side<0?c.left-40:c.right-8,-2,mouse.W),high=Math.max(8,c.h-30);
+  return [jumpTo(()=>({x,ground:c.y+c.h,rot:turn})),
+    act(high/70+.35,(p,t)=>({...step(t),y:high*p,rot:turn,wall:1,mouth:p>.6?"open":"smile"}),()=>{mouse.face=turn>0?-1:1}),
+    jumpTo(()=>onTop(c)),land()];
+}
+const step=t=>{const w=Math.sin(t*ANGLE*3.6);return {ll:w*42,lr:-w*42,llY:-Math.max(0,w)*7,lrY:-Math.max(0,-w)*7,al:-w*55,ar:-w*55,head:w*6,tail:Math.sin(t*ANGLE*2)*28}};
+// Ayağı kayar, ekranın altından düşer, portaldan yukarıdan geri gelir
+function slip(){
+  let g0=0,x=0,dest;
+  return [runTo(farX(),140),
+    act(.5,(p,t)=>({y:Math.sin(p*Math.PI)*17,lean:-100*smooth(p),head:-p*14,arms:"up",al:Math.sin(t*34)*40,ar:-Math.sin(t*29)*40,
+      ll:-60+Math.sin(t*38)*55,lr:-60-Math.sin(t*38)*55,llY:-8,lrY:-8,tail:Math.sin(t*30)*35,mouth:"open"})),
+    act(.5,p=>{mouse.ground=lerp(g0,mouse.H+66,p*p);return {air:1,lean:-100-p*80,arms:"up",ll:-70,lr:-20,mouth:"open",portal:Math.sin(Math.min(p*1.2,1)*Math.PI)}},()=>{g0=mouse.ground}),
+    act(.2,()=>({air:1})),
+    Object.assign(fall(.65),{begin(){x=rnd(6,mouse.W-4);dest=below(x,50);mouse.x=x;mouse.on=dest;mouse.ground=dest.y;mouse.face=1}}),
+    land(),shakeOff(),
+    Object.assign(runTo(0),{begin(){const r=runTo(farX());r.begin();this.pose=r.pose;this.dur=r.dur}})];
+}
+// Girişler (peek/run/spring alt zeminde, drop rastgele bir yüzeyde)
+const ENTRIES={
+  peek:()=>[act(.35,p=>({y:lerp(-58,-20,smooth(p))})),
+    act(1,(p,t)=>{const k=Math.sin(p*ANGLE);return {y:-20+Math.sin(t*9)*.8,head:k*12,look:k*3.5}}),
+    act(.16,p=>({y:lerp(-20,-34,p),sy:1-p*.1})),
+    act(.5,p=>({y:p<.6?lerp(-34,24,Math.sin(p/.6*Math.PI/2)):24*Math.cos((p-.6)/.4*Math.PI/2),arms:"up",sy:1.1-p*.1,ll:25*(1-p),lr:-25*(1-p),mouth:"open"})),
+    land()],
+  run:()=>{const left=Math.random()<.5,W=mouse.W;mouse.x=left?-56:W+56;return [runTo(left?rnd(W*.2,W*.7):rnd(W*.3,W*.8),170)]},
+  drop:()=>{const s=pick(mouse.plats);mouse.on=s;mouse.ground=s.y;mouse.x=onTop(s).x;return [fall(.75),land()]},
+  spring:()=>[act(.28,p=>({y:lerp(-58,-24,p),sx:1+p*.2,sy:1-p*.25})),
+    act(.62,p=>({y:p<.55?lerp(-24,36,Math.sin(p/.55*Math.PI/2)):36*(1-((p-.55)/.45)**2),sx:.9+p*.1,sy:1.16-p*.16,arms:"up",ll:30*Math.sin(p*Math.PI),lr:-30*Math.sin(p*Math.PI),tail:-35*Math.sin(p*Math.PI),mouth:"open"})),
+    land()]
+};
+// Ekran/baloncuk kenarına tırmanır; tavanda sallanıp düşer ya da duvarın ortasından atlar.
+// Sol kenarda ayaklar sola (+90°), sağ kenarda sağa (-90°) bakar
+function edgeClimb(ceiling){
+  const side=Math.random()<.5?-1:1,turn=-side*90,wallX=side<0?-2:mouse.W+2,W=mouse.W;
+  const room=Math.max(40,mouse.H-44),high=ceiling?room:Math.min(room,260)*rnd(.45,.8);
+  const hangX=side<0?rnd(8,W*.2):rnd(W*.55,W*.72);
+  const moves=[jumpTo(()=>({x:wallX,on:mouse.plats[0],rot:turn})),
+    act(high/(ceiling?190:100),(p,t)=>({...step(t),y:high*p+Math.abs(Math.sin(t*ANGLE*3.6))*3,rot:turn,wall:1,mouth:p>.6?"open":"smile"}),()=>{mouse.face=side})];
+  if(ceiling)moves.push(
+    act(.34,p=>{mouse.x=lerp(wallX,hangX,smooth(p));return {y:high,rot:turn+turn*smooth(p),wall:1,arms:"up",ll:Math.sin(p*9)*30,lr:-Math.sin(p*9)*30,mouth:"open"}}),
+    act(rnd(1,1.5),(p,t)=>{const swing=Math.sin(t*6.5);mouse.x=hangX+swing*4;return {y:high,rot:turn*2+swing*15,wall:1,arms:"up",al:swing*30,ar:swing*30,head:-swing*10,look:swing*2,tail:-swing*34,mouth:p>.65?"open":"smile"}}),
+    // elleri bırakır: havada dönerek ayak üstü düşer
+    act(clamp(high/500,.55,.95),p=>({y:high*(1-p*p),rot:turn*(2+2*smooth(p)),wall:1-p,arms:"up",al:p*40,ar:-p*40,ll:30,lr:-30,tail:35,mouth:"open"})),
+    act(.3,p=>({y:Math.sin(p*Math.PI)*14,arms:"up",sy:1.06,sx:.95,mouth:"open"})),land(),shakeOff());
+  else moves.push(
+    act(.18,p=>({y:high,rot:turn,wall:1,sy:1-p*.2,sx:1+p*.15,al:p*40,ar:-p*40})),
+    jumpTo(()=>({x:wallX-side*W*rnd(.2,.5),on:mouse.plats[0]})),land());
+  return moves;
+}
+const MOVES={
+  run:()=>[runTo(farX())],
+  jump:cardJump,
+  side:cardClimb,
+  scratch:()=>[scratch()],
+  hop:()=>[hop(Math.random()<.5?1:2)],
+  slip,
+  ceiling:()=>edgeClimb(true),
+  wall:()=>edgeClimb(false)
+};
+// Sıradaki haylazlık tamamen rastgele (art arda aynısı gelmez), arada en çok ~1 sn poz.
+// Kartlı ekranlarda zıplama ve kart tırmanışı daha sık çıkar
+function plan(){
+  const flat=!cards().length;
+  const names=Object.keys(MOVES).concat(flat?[]:["jump","side","run"]).filter(n=>n!==mouse.last&&!(flat&&(n==="jump"||n==="side")));
+  mouse.last=pick(names);
+  const rest=pause(rnd(.35,1),["look","wag","breathe"][Math.random()*3|0]);
+  return [rest,...MOVES[mouse.last]()];
+}
+// ---- Dünya: hangi durağan ekran açıksa Lemi orada yaşar ----
+const PLATFORMS={
+  start:"#dash>div,#daily,#openHub,#openLv,#modes,#go,#openBook",
+  end:"#title,#modeSum,#end .stat,#list,#retry,#again,#home",
+  hub:"#hub>*",lv:"#lvList>*,#lvClose",book:"#tabs button,#search,#blist,#study,#bookClose",
+  tip:""
+};
+// Oyun oynanırken null: gezen Lemi tamamen kalkar
+function activeWorld(){
+  const modal=["tip","hub","lv","book"].find(id=>$(id).open);
+  if(modal)return modal;
+  if(!$("game").hidden)return null;
+  return $("end").hidden?"start":"end";
+}
+// Katman koordinatlarında yüzeyler; ilki her zaman alt zemin
+function measure(){
+  const M=mouse,L=M.layer,dialog=["hub","lv","book"].includes(M.world)&&$(M.world);
+  if(dialog){const r=dialog.getBoundingClientRect();Object.assign(L.style,{left:r.left+"px",top:r.top+"px",width:r.width+"px",height:r.height+"px",right:"auto",bottom:"auto"})}
+  const base=L.getBoundingClientRect(),w=L.clientWidth,H=L.clientHeight-3;
+  M.W=w-46;M.H=H;
+  const plats=[{el:null,left:0,right:w,y:H,h:0}];
+  if(PLATFORMS[M.world])document.querySelectorAll(PLATFORMS[M.world]).forEach(el=>{
+    if(!el.getClientRects().length||getComputedStyle(el).visibility==="hidden")return;
+    const r=el.getBoundingClientRect(),y=r.top-base.top;
+    if(r.width>=40&&r.height>=8&&y>=46&&y<=H-12)plats.push({el,left:r.left-base.left,right:r.right-base.left,y,h:r.height});
+  });
+  M.plats=plats;
+}
+// x konumunda, verilen yükseklikten aşağıdaki ilk yüzey
+function below(x,from){
+  let best=mouse.plats[0];
+  mouse.plats.forEach(s=>{if(s.el&&x+24>=s.left&&x+24<=s.right&&s.y>=from-2&&s.y<best.y)best=s});
+  return best;
+}
+// Kaydırma, boyut değişimi ya da yerleşim oynayınca durduğu yüzeyi takip eder
+function refresh(){
+  if(!mouse)return;
+  const old=mouse.on,air=mouse.lastAir;
+  measure();
+  const now=mouse.plats.find(s=>s.el===old.el);
+  if(!now){ // platform kayboldu: yere atlar
+    mouse.on=mouse.plats[0];
+    if(!air){mouse.queue=[jumpTo(()=>({x:clamp(mouse.x,0,mouse.W),on:mouse.plats[0]})),land()];mouse.now=null;mouse.t=0}
+    return;
+  }
+  mouse.on=now;
+  if(calm()){mouse.ground=now.y;mouse.x=mouse.W-4;draw({});return}
+  if(!air){
+    mouse.ground+=now.y-old.y;
+    if(now.left!==old.left||now.right!==old.right){const [lo,hi]=range();mouse.x=clamp(mouse.x+now.left-old.left,lo,hi)}
+  }
+}
+function draw(o){
+  const M=mouse,v={...REST,...o},q=M.parts;
+  const blink=M.clock%2.3<.12?.12:1;
+  M.lastY=v.y;M.lastRot=v.rot;M.lastAir=v.air;
+  M.el.style.transform=`translate3d(${M.x}px,${M.ground-45-v.y}px,0) rotate(${v.rot}deg)`;
+  M.rig.style.transform=`scaleX(${M.face}) rotate(${v.lean}deg) scale(${v.sx},${v.sy})`;
+  const set=(list,t)=>list.forEach(n=>n.setAttribute("transform",t));
+  set(q.tail,`rotate(${v.tail})`);
+  set(q.ll,`translate(0 ${v.llY}) rotate(${v.ll})`);set(q.lr,`translate(0 ${v.lrY}) rotate(${v.lr})`);
+  set(q.al,`rotate(${v.al})`);set(q.ar,`rotate(${v.ar})`);
+  set(q.head,`rotate(${v.head})`);
+  set(q.eyes,`translate(${v.look} ${40*(1-blink)}) scale(1 ${blink})`);
+  q.down.forEach(n=>n.style.display=v.arms==="down"||(v.arms==="scratch"&&n.closest(".lemi-arm-left"))?"":"none");
+  q.up.forEach(n=>n.style.display=v.arms==="up"?"":"none");
+  q.scratch.forEach(n=>n.style.display=v.arms==="scratch"?"":"none");
+  q.smile.forEach(n=>n.style.display=v.mouth==="smile"?"":"none");
+  q.open.forEach(n=>n.style.display=v.mouth==="open"?"":"none");
+  // gölge altındaki yüzeyde kalır: yükseldikçe küçülüp solar, duvarda incelip kaybolur
+  const floor=v.air?below(M.x,M.ground).y:M.ground,h=floor-(M.ground-v.y);
+  const k=clamp(1-Math.max(h,0)/55,.3,1),op=h<-8?0:k;
+  M.shadow.style.transform=`translate3d(${M.x-Math.sign(v.rot)*12*v.wall}px,${floor-5}px,0) scale(${k*(1+(v.sx-1))*(1-v.wall*.85)},${k})`;
+  M.shadow.style.opacity=op*(1-v.wall);
+  if(v.portal)M.hole=M.x;
+  M.portal.style.opacity=v.portal;M.portal.style.transform=`translate3d(${M.hole}px,${M.H-8}px,0) scale(${.4+v.portal*.8})`;
+}
+function mouseStep(dt){
+  const M=mouse;if(!M)return;
+  M.clock+=dt;M.t+=dt;M.since+=dt;
+  if(M.since>.25){M.since=0;refresh()}
+  while(!M.now||M.t>=M.now.dur){
+    if(M.now){M.t-=M.now.dur;M.now.pose(1,M.now.dur)}
+    if(!M.queue.length)M.queue=plan();
+    M.now=M.queue.shift();
+    if(M.now.begin)M.now.begin();
+  }
+  draw(M.now.pose(M.t/M.now.dur,M.t));
+}
+function mouseStart(entry){
+  mouseStop();
+  const world=activeWorld();
+  if(!world)return;
+  const layer=document.createElement("div");layer.className="roam";layer.setAttribute("aria-hidden","true");
+  // baloncukta yazıların arkasındaki sahne; diğer pencerelerde en üst katman
+  if(world==="tip"){layer.classList.add("in-arena");$("tip").querySelector(".arena").append(layer)}
+  else if(["hub","lv","book"].includes(world)){
+    if(layer.showPopover){layer.popover="manual";document.body.append(layer);layer.showPopover()}else $(world).append(layer);
+  }else document.body.append(layer);
+  const make=cls=>{const e=document.createElement("div");e.className=cls;layer.append(e);return e};
+  const portal=make("portal"),shadow=make("ground-shadow"),el=make("mouse");
+  el.innerHTML=`<div class="rig">${RIG}</div>`;
+  const all=c=>[...el.querySelectorAll(c)];
+  mouse={world,layer,el,shadow,portal,rig:el.firstChild,x:0,hole:0,face:1,t:0,clock:0,since:0,now:null,queue:[],last:"",lastY:0,lastRot:0,lastAir:0,
+    parts:{tail:all(".lemi-tail"),ll:all(".lemi-leg-left"),lr:all(".lemi-leg-right"),al:all(".lemi-arm-left"),ar:all(".lemi-arm-right"),head:all(".lemi-head"),
+      eyes:all(".eyes"),down:all(".down"),up:all(".up"),scratch:all(".scratch"),smile:all(".smile"),open:all(".open")}};
+  measure();
+  mouse.on=mouse.plats[0];mouse.ground=mouse.H;mouse.x=rnd(mouse.W*.2,mouse.W*.8);
+  if(calm()){mouse.x=mouse.W-4;draw({});return}
+  const names=Object.keys(ENTRIES);
+  mouse.entry=entry||pick(names);
+  mouse.queue=ENTRIES[mouse.entry]();
+  // özet ekranında yeni rekor kutlaması
+  if(world==="end"&&$("lemiEnd").dataset.s==="combo")mouse.queue.push(hop(3));
+  mouseStep(0);
+  let prev=performance.now();
+  const loop=now=>{mouseStep(Math.min((now-prev)/1000,.05));prev=now;mouseRaf=requestAnimationFrame(loop)};
+  mouseRaf=requestAnimationFrame(loop);
+}
+function mouseStop(){
+  cancelAnimationFrame(mouseRaf);mouseRaf=0;
+  if(mouse){mouse.layer.remove();mouse=null}
+}
+// Ekran değişince Lemi'yi doğru dünyaya taşır (aynı anda yalnızca bir tane)
+function roam(){
+  const world=activeWorld();
+  if((mouse?mouse.world:null)!==world)mouseStart();
+}
+const watch=new MutationObserver(roam);
+["start","game","end","tip","hub","lv","book"].forEach(id=>watch.observe($(id),{attributes:true,attributeFilter:["hidden","open"]}));
+addEventListener("resize",refresh);
+addEventListener("scroll",refresh,{capture:true,passive:true});
+function openTip(key,from){
+  const d=$("tip");
+  if(d.open)return;
+  const t=TIPS[key]();
+  $("tipTitle").textContent=t.title;$("tipText").textContent=t.text;$("tipNote").textContent=t.note||"";
+  $("tipBar").hidden=t.fill==null;
+  $("tipBar").firstElementChild.style.cssText=`display:block;height:100%;width:${(t.fill||0)*100}%;background:var(--ok);border-radius:inherit`;
+  tipFrom=from;d.classList.remove("closing");d.showModal();SoundFX.play("puff");
+  roam();
+}
+function closeTip(now){
+  const d=$("tip");
+  if(!d.open)return;
+  clearTimeout(tipClosing);
+  const done=()=>{d.close();roam();d.classList.remove("closing");if(tipFrom&&tipFrom.offsetParent)tipFrom.focus({preventScroll:true})};
+  if(now||calm())return done();
+  d.classList.add("closing");tipClosing=setTimeout(done,180);
+}
+Object.keys(TIPS).forEach(id=>{
+  const el=$(id);
+  el.classList.add("info");el.tabIndex=0;el.setAttribute("role","button");el.setAttribute("aria-haspopup","dialog");
+  el.addEventListener("click",()=>openTip(id,el));
+  el.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openTip(id,el)}});
+});
+$("tipClose").onclick=()=>closeTip();
+$("tip").addEventListener("click",e=>{if(e.target===$("tip"))closeTip()});
+$("tip").addEventListener("cancel",e=>{e.preventDefault();closeTip()});
+$("tip").addEventListener("close",roam);
+function lemiEnd(record){
+  lemiClear();
+  $("lemiEnd").dataset.s="";lemiSet($("lemiEnd"),record?"combo":"over");
+}
+function next(){
+  g.turn++;g.id=pickWord();
+  const w=word(g.id);
+  $("word").textContent=w[target];$("word").lang=L[target][2];
+  $("msg").textContent="";
+  const used=new Set([w[native]]),wrong=[];
+  for(const id of mix(Object.values(WORDS).filter(x=>x.level===w.level).map(x=>x.id))){
+    const o=word(id);
+    if(wrong.length<3&&!used.has(o[native])&&o[target]!==w[target]){used.add(o[native]);wrong.push(id)}
+  }
+  $("opts").innerHTML="";
+  mix([g.id,...wrong]).forEach(id=>{
+    const b=document.createElement("button");b.textContent=word(id)[native];b.dataset.id=id;
+    b.onclick=()=>answer(b,id);$("opts").append(b);
+  });
+  hud();speak();
+}
+function answer(btn,choice){
+  const id=g.id,ok=choice===id,r=recOf(id),buttons=[...$("opts").children];
+  r.ever=r.ever||r.learned.slice(); // daha önce en az bir kez ustalaşılanlar
+  buttons.forEach(b=>b.disabled=true);
+  g.total++;
+  const lost=!ok&&g.streak>0; // sönme efekti yalnızca bir kombo bozulunca
+  const combo=g.streak;
+  if(ok&&douse)lemiClear(); // su değmeden yeni doğru cevap geldiyse sahneyi kapat
+  if(!r.seen.includes(id)){r.seen.push(id);g.fresh++}
+  buttons.find(b=>+b.dataset.id===id).classList.add("ok");
+  if(ok){
+    g.right++;g.streak++;pair().best=Math.max(pair().best,g.streak);
+    // Klasik: her 10'luk komboda eksik bir can geri gelir
+    if(g.mode==="classic"&&g.lives<3&&g.streak%10===0)g.lives=Math.min(3,g.lives+1);
+    r.hits=r.hits||{};r.hits[id]=(r.hits[id]||0)+1;
+    // Ustalık: 2 doğru cevap ya da yanlıştan sonra doğru tekrar
+    if((r.hard[id]||r.hits[id]>=2)&&!r.learned.includes(id)){
+      r.learned.push(id);
+      if(!r.ever.includes(id)){r.ever.push(id);g.mastered.push(id)}
+    }
+    // Son yanlıştan sonra 2 doğru cevap: zorlanılanlar listesinden çıkar
+    if(r.hard[id]){
+      r.fix=r.fix||{};r.fix[id]=(r.fix[id]||0)+1;
+      if(r.fix[id]>=2){
+        delete r.hard[id];delete r.fix[id];
+        if(g.mode==="review"){
+          g.cleared++;
+          g.pool=g.pool.filter(x=>x!==id);g.deck=g.deck.filter(x=>x!==id);g.queue=g.queue.filter(q=>q.id!==id);
+        }
+      }
+    }
+    if(g.mode==="time")bonus(1.5);
+    $("msg").textContent=countDaily(target+":"+id)?"🎉 Günlük hedef tamamlandı!":"Doğru!";
+  }else{
+    btn.classList.add("no");g.streak=0;
+    if(g.mode==="classic")g.lives--;
+    if(g.mode==="time")bonus(-1.5);
+    if(r.fix)delete r.fix[id];
+    g.miss[id]=(g.miss[id]||0)+1;r.hard[id]=(r.hard[id]||0)+1;
+    r.learned=r.learned.filter(x=>x!==id);
+    // aynı elde kazanılıp kaybedilen kelime "Bu El Yeni"den de düşer
+    if(g.mastered.includes(id)){g.mastered=g.mastered.filter(x=>x!==id);r.ever=r.ever.filter(x=>x!==id)}
+    if(r.hits)delete r.hits[id];
+    g.queue=g.queue.filter(q=>q.id!==id);
+    g.queue.push({id,due:g.turn+4});
+    $("msg").textContent="Bu kelime birazdan tekrar gelecek.";
+  }
+  SoundFX.play(ok?"correct":"wrong",ok&&(g.mode==="time"||g.streak>=4));
+  db.lastPlayDate=day();
+  // hud() eski komboyu su/balyoz değene kadar tutar; aynı anda tek Lemi çalışır
+  if(g.mode==="time"){
+    if(ok)lemiBonus();
+    else if(lost&&Math.random()<.5)lemiExtinguish(combo); // ateş varsa yarı yarıya: su ya da balyoz
+    else lemiPenalty(lost?combo:0); // ateş yoksa hep balyoz
+  }else if(lost)lemiExtinguish(combo);
+  hud();stats();
+  if(ok)comboFx("gain",g.streak);
+  // 60 saniye modunda beklemeler kısa tutulur
+  const wait=g.mode==="time"?500:(ok?700:1500);
+  timer=setTimeout(advance,wait);
+}
+function hardIds(){
+  const mine=Object.keys(g.miss).map(Number);
+  return mine.length?mine:scope();
+}
+function finish(){
+  SoundFX.play("finish");
+  clearTimeout(timer);clearInterval(clock);fireOff();comboFx();comboTier(0);
+  $("hearts").querySelectorAll(".last").forEach(h=>h.classList.remove("last"));
+  if(window.speechSynthesis)speechSynthesis.cancel();
+  const r=rec(),ids=hardIds(),count=id=>g.miss[id]||recOf(id).hard[id]||0;
+  ids.sort((a,b)=>count(b)-count(a));
+  let title=g.lives?"Tur bitti":"Canların tükendi",sum="❤️ Klasik mod · "+g.right+" doğru cevap",best=pair().best,label="Klasik rekoru";
+  const p=pair();
+  if(g.mode==="time"){
+    const record=g.right>p.bestTime;
+    if(record)p.bestTime=g.right;
+    title=g.over?"60 saniyede "+g.right+" doğru cevap!":g.right+" doğru cevap";
+    sum=record?"⚡ Yeni 60 saniye rekoru!":"⚡ 60 Saniye modu";
+    best=p.bestTime;label="60 sn rekoru";
+  }
+  if(g.mode==="review"){
+    p.bestReview=Math.max(p.bestReview,g.right);
+    title=scope().length?"Tekrar bitti":"Tekrar listen temiz!";
+    sum="🔁 "+g.cleared+" kelime listeden temizlendi, "+scope().length+" kelime kaldı";
+    best=p.bestReview;label="tekrar rekoru (doğru)";
+  }
+  save();
+  $("title").textContent=title;$("modeSum").textContent=sum+(g.fresh?" · "+g.fresh+" kelimeyle ilk kez karşılaştın":"");$("sBestL").textContent=label;
+  $("sNew").textContent="+"+g.mastered.length;
+  $("sLearnL").textContent=target.toUpperCase()+" · "+level+" Toplam";
+  $("sAcc").textContent=g.total?"%"+Math.round(g.right/g.total*100):"–";
+  $("sBest").textContent=best;
+  // tur başındaki rekor geçildiyse kartı vurgula
+  $("sBest").parentElement.classList.toggle("record",best>g.old);
+  $("sLearn").textContent=Math.min(r.learned.length,LIMIT)+" / "+LIMIT; // ana ekranla aynı
+  $("snote").hidden=true;
+  $("list").innerHTML="";
+  ids.slice(0,8).forEach(id=>{
+    const li=document.createElement("li"),m=document.createElement("span");
+    li.textContent=word(id)[target];m.textContent=word(id)[native];
+    const err=document.createElement("b");err.className="err";err.textContent=count(id)+" hata";m.append(err);
+    const b=document.createElement("button");
+    b.textContent="🔊";b.setAttribute("aria-label",word(id)[target]+" kelimesini dinle");
+    b.onclick=()=>listen(word(id)[target],"snote");
+    li.append(m,b);$("list").append(li);
+  });
+  if(!ids.length)$("list").innerHTML="<li>"+(g.total?"Zorlandığın kelime yok, harika!":"Henüz soru çözülmedi, tekrar dene!")+"</li>";
+  $("retry").hidden=!scope().length;
+  $("again").className=$("retry").hidden?"main":""; // tek ana eylem altın renkli olur
+  lemiEnd(best>g.old);
+  show("end");$("end").scrollTop=0;$("list").scrollTop=0;fadeList();
+}
+$("go").onclick=()=>start(mode);
+$("say").onclick=()=>speak(true);
+document.querySelectorAll(".bSound").forEach(b=>b.onclick=toggleSound);
+document.querySelectorAll(".bTheme").forEach(b=>b.onclick=toggleTheme);
+prefs();
+$("quit").onclick=()=>finish();
+$("retry").onclick=()=>start("review",g.all);
+$("again").onclick=()=>start(g.mode,g.all);
+$("home").onclick=()=>show("start");
+if(window.speechSynthesis)speechSynthesis.getVoices();
+$("daily").addEventListener("animationend",e=>{if(e.animationName==="arrive")$("daily").classList.remove("enter")});
+// Solma yalnızca aşağıda görülmemiş satır varken uygulanır
+function fadeList(){const l=$("list");l.classList.toggle("fade",l.scrollHeight-l.scrollTop-l.clientHeight>2)}
+$("list").addEventListener("scroll",fadeList,{passive:true});
+window.addEventListener("resize",fadeList);
+// iOS'ta :active stilinin dokunuşta çalışması için
+document.addEventListener("touchstart",()=>{},{passive:true});
+$("openHub").onclick=openHub;
+$("openBook").onclick=()=>{$("search").value="";bnote("");renderBook();$("book").showModal();SoundFX.play("puff");$("blist").scrollTop=0};
+$("search").oninput=renderBook;
+$("bookClose").onclick=()=>$("book").close();
+$("book").onclose=()=>{if(window.speechSynthesis)speechSynthesis.cancel()};
+$("study").onclick=()=>{$("book").close();start("review",true)};
+$("pair").onclick=openHub;
+$("sideN").onclick=()=>{side="native";hub()};
+$("sideT").onclick=()=>{side="target";hub()};
+$("swap").onclick=()=>setLang("native",target);
+$("done").onclick=()=>$("hub").close();
+$("hub").onclose=closeHub;
+$("openLv").onclick=()=>{$("lv").showModal();SoundFX.play("puff")};
+$("lvClose").onclick=()=>$("lv").close();
+
+/* Yeni kelimeleri aşağıdaki işaretin altına ekle (seviye başı en fazla 100):
+addWords("A1",`
+peynir|cheese|der Käse|ost|ost|fromage|queso|formaggio|сыр|kaas
+`);
+*/
+// [SONRAKI KELIMELER BURAYA EKLENECEK]
+
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)stats()});
+menu();
+roam();
+</script>
+</body>
+</html>
